@@ -59,6 +59,7 @@ export async function GET() {
           region: true,
           seenAt: true,
           description: true,
+          photoUrl: true,
           reporterName: true,
           reporterPhone: true,
           status: true,

@@ -28,6 +28,7 @@ export interface AdminSightingItem {
   region: string | null;
   seenAt: string;
   description: string;
+  photoUrl: string | null;
   reporterName: string | null;
   reporterPhone: string | null;
   status: string;

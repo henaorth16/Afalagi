@@ -67,6 +67,8 @@ export interface UploadResponse {
   url: string;
   size: number;
   mimeType: string;
+  storage: "cloudinary" | "local";
+  publicId?: string;
 }
 
 export async function getMissingPersons(params?: MissingPersonQueryParams) {
@@ -129,12 +131,14 @@ export async function deleteMissingPerson(id: string) {
   return data;
 }
 
-export async function uploadPhoto(
+export async function uploadFile(
   file: File,
+  purpose: "photo" | "evidence" = "photo",
   onProgress?: (percent: number) => void
 ) {
   const formData = new FormData();
   formData.append("file", file);
+  formData.append("purpose", purpose);
 
   const { data } = await apiClient.post<UploadResponse>("/uploads", formData, {
     headers: {
@@ -148,4 +152,18 @@ export async function uploadPhoto(
   });
 
   return data;
+}
+
+export async function uploadPhoto(
+  file: File,
+  onProgress?: (percent: number) => void
+) {
+  return uploadFile(file, "photo", onProgress);
+}
+
+export async function uploadEvidence(
+  file: File,
+  onProgress?: (percent: number) => void
+) {
+  return uploadFile(file, "evidence", onProgress);
 }
