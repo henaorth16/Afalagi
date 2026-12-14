@@ -76,8 +76,8 @@ export default function AdminQueueClient() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-40 rounded-xl border border-border bg-card animate-pulse" />
-        <div className="h-40 rounded-xl border border-border bg-card animate-pulse" />
+        <div className="h-40 rounded-xl border border-border bg-secondary" />
+        <div className="h-40 rounded-xl border border-border bg-secondary" />
       </div>
     );
   }
@@ -88,7 +88,7 @@ export default function AdminQueueClient() {
         <p className="text-sm text-destructive">
           {error instanceof Error
             ? error.message
-            : "Failed to load moderation queue."}
+            : "Failed to load moderation queue"}
         </p>
         <Button type="button" variant="outline" onClick={() => refetch()}>
           Retry
@@ -104,14 +104,14 @@ export default function AdminQueueClient() {
     <div className="space-y-8">
       {/* Pending Sightings Queue */}
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold flex items-center gap-2">
-          <Eye className="h-5 w-5 text-primary" />
-          Pending Sightings ({sightings.length})
+        <h2 className="text-xl font-medium tracking-[-0.01em] flex items-center gap-2 tabular-nums">
+          <Eye className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+          Pending sightings ({sightings.length})
         </h2>
 
         {sightings.length === 0 ? (
           <Card className="p-6 text-sm text-muted-foreground">
-            No pending sightings to review.
+            No pending sightings to review
           </Card>
         ) : (
           <div className="space-y-3">
@@ -122,15 +122,15 @@ export default function AdminQueueClient() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/missings/${sighting.missingPerson.id}`}
-                        className="font-semibold hover:text-primary"
+                        className="font-medium text-foreground hover:text-primary transition-colors duration-150"
                       >
                         {sighting.missingPerson.fullName}
                       </Link>
-                      <span className="text-xs font-mono text-muted-foreground">
+                      <span className="text-xs font-mono text-muted-foreground tabular-nums">
                         #{sighting.missingPerson.caseNumber.slice(-6)}
                       </span>
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground tabular-nums">
                       Seen at {sighting.location} on{" "}
                       {new Date(sighting.seenAt).toLocaleDateString()}
                       {sighting.reporterName || sighting.reporterPhone
@@ -169,7 +169,7 @@ export default function AdminQueueClient() {
                         })
                       }
                     >
-                      <CheckCircle2 className="h-4 w-4" />
+                      <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
                       Verify
                     </Button>
                     <Button
@@ -184,8 +184,8 @@ export default function AdminQueueClient() {
                         })
                       }
                     >
-                      <XCircle className="h-4 w-4" />
-                      False Lead
+                      <XCircle className="h-4 w-4" strokeWidth={1.5} />
+                      False lead
                     </Button>
                   </div>
                 </div>
@@ -197,9 +197,12 @@ export default function AdminQueueClient() {
 
       {/* Cases Verification Queue */}
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-primary" />
-          Case Verification & Moderation ({cases.length})
+        <h2 className="text-xl font-medium tracking-[-0.01em] flex items-center gap-2 tabular-nums">
+          <ShieldCheck
+            className="h-4 w-4 text-muted-foreground"
+            strokeWidth={1.5}
+          />
+          Case verification and moderation ({cases.length})
         </h2>
 
         <div className="space-y-3">
@@ -211,7 +214,7 @@ export default function AdminQueueClient() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/missings/${item.id}`}
-                        className="font-semibold text-base hover:text-primary"
+                        className="font-medium text-base text-foreground hover:text-primary transition-colors duration-150"
                       >
                         {item.fullName}
                       </Link>
@@ -220,9 +223,10 @@ export default function AdminQueueClient() {
                       {item.isVulnerable && <VulnerableBadge />}
                       {item.isVerified && <VerifiedBadge />}
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground tabular-nums">
                       Reported by {item.reporter.name || item.reporter.email} ·{" "}
-                      {item.lastSeenPlace} · {item._count.sightings} sighting(s)
+                      {item.lastSeenPlace} · {item._count.sightings} sighting
+                      {item._count.sightings === 1 ? "" : "s"}
                     </p>
                   </div>
 
@@ -240,7 +244,7 @@ export default function AdminQueueClient() {
                           })
                         }
                       >
-                        Approve & Verify
+                        Approve & verify
                       </Button>
                     )}
 
@@ -256,7 +260,7 @@ export default function AdminQueueClient() {
                         })
                       }
                     >
-                      {item.isVerified ? "Unverify" : "Verify Case"}
+                      {item.isVerified ? "Unverify" : "Verify case"}
                     </Button>
 
                     {item.status !== "ARCHIVED" && (

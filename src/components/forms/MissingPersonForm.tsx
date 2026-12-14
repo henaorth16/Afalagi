@@ -193,101 +193,249 @@ export default function MissingPersonForm({
   }
 
   return (
-    <div className="max-w-2xl my-8 mx-auto p-6 sm:p-8 rounded-2xl border border-border bg-card">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold tracking-tight">
-          {isEditMode
-            ? "Edit Case Record"
-            : "Report Missing or Found Person"}
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Provide accurate identifying details, last known location, and a
-          family contact to help communities verify and respond safely.
-        </p>
-      </div>
+    <div className="max-w-2xl my-10 mx-auto px-4">
+      <div className="p-6 sm:p-8 rounded-xl border border-border bg-card">
+        <div className="mb-8 space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-foreground">
+            {isEditMode
+              ? "Edit case record"
+              : "Report missing or found person"}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Provide accurate identifying details, last known location, and a
+            family contact to help communities verify and respond safely
+          </p>
+        </div>
 
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-          {/* Section 1: Case Classification & Identity */}
-          <section className="space-y-4">
-            <h3 className="text-base font-semibold border-b border-border pb-2">
-              1. Case Type & Identity
-            </h3>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            {/* Case Classification & Identity */}
+            <section className="space-y-4">
+              <h2 className="text-base font-medium border-b border-border pb-2 text-foreground">
+                Case type and identity
+              </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="caseType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Report Type</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="caseType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Report type</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select case type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="MISSING">Missing person</SelectItem>
+                          <SelectItem value="FOUND_PERSON">
+                            Found person (seeking family)
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="gender"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Gender</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select gender" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="MALE">Male</SelectItem>
+                          <SelectItem value="FEMALE">Female</SelectItem>
+                          <SelectItem value="OTHER">Other</SelectItem>
+                          <SelectItem value="UNKNOWN">Unknown</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="fullName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full name</FormLabel>
                       <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select case type" />
-                        </SelectTrigger>
+                        <Input placeholder="Full name" {...field} />
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="MISSING">Missing Person</SelectItem>
-                        <SelectItem value="FOUND_PERSON">
-                          Found Person (Seeking Family)
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              <FormField
-                control={form.control}
-                name="gender"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Gender</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                <FormField
+                  control={form.control}
+                  name="aliases"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nicknames / aliases (optional)</FormLabel>
                       <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select gender" />
-                        </SelectTrigger>
+                        <Input
+                          placeholder="Comma-separated"
+                          {...field}
+                        />
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="MALE">Male</SelectItem>
-                        <SelectItem value="FEMALE">Female</SelectItem>
-                        <SelectItem value="OTHER">Other</SelectItem>
-                        <SelectItem value="UNKNOWN">Unknown</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="dob"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date of birth (optional)</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="estimatedAge"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Estimated age (if DOB unknown)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={0}
+                          max={130}
+                          placeholder="14"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
               <FormField
                 control={form.control}
-                name="fullName"
+                name="isVulnerable"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                  <FormItem className="flex items-start gap-3 rounded-lg border border-border p-3 bg-secondary">
                     <FormControl>
-                      <Input placeholder="Enter full name" {...field} />
+                      <input
+                        type="checkbox"
+                        checked={field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                        className="mt-1 h-4 w-4 accent-primary"
+                      />
                     </FormControl>
-                    <FormMessage />
+                    <div className="space-y-0.5">
+                      <FormLabel className="cursor-pointer">
+                        High-priority / vulnerable person
+                      </FormLabel>
+                      <p className="text-xs text-muted-foreground">
+                        Check if this case involves a minor, elderly person, or
+                        urgent medical condition.
+                      </p>
+                    </div>
                   </FormItem>
                 )}
               />
+            </section>
+
+            {/* Location & Timeline */}
+            <section className="space-y-4">
+              <h2 className="text-base font-medium border-b border-border pb-2 text-foreground">
+                Last seen / discovery details
+              </h2>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="lastSeenDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Last seen date</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="lastSeenCountry"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Country (optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Ethiopia" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="lastSeenRegion"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Region / state (optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Addis Ababa, Oromia" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="lastSeenCity"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>City / town (optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Bole, Adama" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <FormField
                 control={form.control}
-                name="aliases"
+                name="lastSeenPlace"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nicknames / Aliases (optional)</FormLabel>
+                    <FormLabel>Specific place / landmark</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Comma-separated, e.g. Abebe, Abi"
+                        placeholder="Near Bole Medhanialem, Addis Ababa"
                         {...field}
                       />
                     </FormControl>
@@ -295,17 +443,55 @@ export default function MissingPersonForm({
                   </FormItem>
                 )}
               />
-            </div>
+            </section>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Physical Details & Reward */}
+            <section className="space-y-4">
+              <h2 className="text-base font-medium border-b border-border pb-2 text-foreground">
+                Identifying features and notes
+              </h2>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="clothing"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Clothing description (optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="What they were wearing" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="physicalMarks"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Physical marks (optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Scars, birthmarks, glasses" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
               <FormField
                 control={form.control}
-                name="dob"
+                name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Date of Birth (optional)</FormLabel>
+                    <FormLabel>Circumstances / additional info (optional)</FormLabel>
                     <FormControl>
-                      <Input type="date" {...field} />
+                      <Textarea
+                        placeholder="Languages spoken, medical notes, or context"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -314,16 +500,16 @@ export default function MissingPersonForm({
 
               <FormField
                 control={form.control}
-                name="estimatedAge"
+                name="reward"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Estimated Age (if DOB unknown)</FormLabel>
+                    <FormLabel>Reward in ETB (optional)</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
-                        min={0}
-                        max={130}
-                        placeholder="e.g. 14"
+                        min="0"
+                        step="0.01"
+                        placeholder="Amount in ETB"
                         {...field}
                       />
                     </FormControl>
@@ -331,410 +517,232 @@ export default function MissingPersonForm({
                   </FormItem>
                 )}
               />
-            </div>
+            </section>
 
-            <FormField
-              control={form.control}
-              name="isVulnerable"
-              render={({ field }) => (
-                <FormItem className="flex items-start gap-3 rounded-lg border border-border p-3 bg-background/50">
-                  <FormControl>
-                    <input
-                      type="checkbox"
-                      checked={field.value}
-                      onChange={(e) => field.onChange(e.target.checked)}
-                      className="mt-1 h-4 w-4 accent-primary"
+            {/* Photos */}
+            <section className="space-y-4">
+              <h2 className="text-base font-medium border-b border-border pb-2 text-foreground">
+                Photos
+              </h2>
+
+              <div className="rounded-xl border border-dashed border-border p-4 bg-secondary space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <ImagePlus
+                      className="h-4 w-4 text-text-muted shrink-0"
+                      strokeWidth={1.5}
                     />
-                  </FormControl>
-                  <div className="space-y-0.5">
-                    <FormLabel className="cursor-pointer">
-                      High-Priority / Vulnerable Person
-                    </FormLabel>
-                    <p className="text-xs text-muted-foreground">
-                      Check if this case involves a minor, elderly person, or
-                      urgent medical condition.
-                    </p>
+                    <span>Upload JPEG, PNG, or WebP images (max 4 MB each)</span>
                   </div>
-                </FormItem>
-              )}
-            />
-          </section>
-
-          {/* Section 2: Location & Timeline */}
-          <section className="space-y-4">
-            <h3 className="text-base font-semibold border-b border-border pb-2">
-              2. Last Seen / Discovery Details
-            </h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="lastSeenDate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Last Seen Date</FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="lastSeenCountry"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Country (optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. Ethiopia" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="lastSeenRegion"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Region / State (optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. Addis Ababa, Oromia" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="lastSeenCity"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>City / Town (optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. Bole, Adama" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <FormField
-              control={form.control}
-              name="lastSeenPlace"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Specific Place / Landmark</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="e.g. Near Bole Medhanialem, Addis Ababa"
-                      {...field}
+                  <label className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-white px-3 h-9 text-sm font-medium cursor-pointer hover:bg-muted transition-colors duration-150">
+                    <Upload className="h-4 w-4" strokeWidth={1.5} />
+                    <span>
+                      {uploadMutation.isPending ? "Uploading" : "Choose photo"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleFileChange}
+                      disabled={uploadMutation.isPending}
+                      className="sr-only"
                     />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </section>
-
-          {/* Section 3: Physical Details & Reward */}
-          <section className="space-y-4">
-            <h3 className="text-base font-semibold border-b border-border pb-2">
-              3. Identifying Features & Notes
-            </h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="clothing"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Clothing Description (optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="What were they wearing?" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="physicalMarks"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Physical Marks (optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Scars, birthmarks, glasses..." {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Circumstances / Additional Info (optional)</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Languages spoken, medical notes, or context around disappearance..."
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="reward"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Reward in ETB (optional)</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="Enter amount in ETB"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </section>
-
-          {/* Section 4: Photos */}
-          <section className="space-y-4">
-            <h3 className="text-base font-semibold border-b border-border pb-2">
-              4. Photos
-            </h3>
-
-            <div className="rounded-xl border border-dashed border-border p-4 bg-background/40 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <ImagePlus className="h-5 w-5 text-primary" />
-                  <span>Upload JPEG, PNG, or WebP images (max 4 MB each)</span>
+                  </label>
                 </div>
-                <label className="inline-flex items-center justify-center gap-2 rounded-md border border-input bg-secondary px-3 py-2 text-sm font-medium cursor-pointer hover:bg-secondary/80">
-                  <Upload className="h-4 w-4" />
-                  <span>
-                    {uploadMutation.isPending ? "Uploading..." : "Choose Photo"}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleFileChange}
-                    disabled={uploadMutation.isPending}
-                    className="sr-only"
-                  />
-                </label>
+
+                {uploadProgress !== null && (
+                  <div className="w-full h-2 rounded-full bg-border overflow-hidden">
+                    <div
+                      className="h-full bg-primary transition-[width] duration-200"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
+                  </div>
+                )}
+
+                {photos.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                    {photos.map((photo, index) => (
+                      <div
+                        key={`${photo.url}-${index}`}
+                        className="rounded-lg border border-border overflow-hidden bg-white"
+                      >
+                        <img
+                          src={photo.url}
+                          alt={`Uploaded photo ${index + 1}`}
+                          className="w-full h-28 object-cover"
+                        />
+                        <div className="p-2 flex items-center justify-between gap-1">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={photo.isPrimary ? "default" : "ghost"}
+                            className="h-7 px-2 text-xs"
+                            onClick={() => setPrimaryPhoto(index)}
+                          >
+                            <Star className="h-3 w-3" strokeWidth={1.5} />
+                            {photo.isPrimary ? "Primary" : "Set primary"}
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label="Remove photo"
+                            onClick={() => removePhoto(index)}
+                          >
+                            <Trash2
+                              className="h-3.5 w-3.5 text-destructive"
+                              strokeWidth={1.5}
+                            />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {uploadProgress !== null && (
-                <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full bg-primary transition-all"
-                    style={{ width: `${uploadProgress}%` }}
-                  />
-                </div>
-              )}
-
-              {photos.length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                  {photos.map((photo, index) => (
-                    <div
-                      key={`${photo.url}-${index}`}
-                      className="rounded-lg border border-border overflow-hidden bg-background"
-                    >
-                      <img
-                        src={photo.url}
-                        alt={`Uploaded photo ${index + 1}`}
-                        className="w-full h-28 object-cover"
+              <FormField
+                control={form.control}
+                name="photoUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>External photo URL (optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="https://example.com/photo.jpg"
+                        {...field}
                       />
-                      <div className="p-2 flex items-center justify-between gap-1">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant={photo.isPrimary ? "default" : "ghost"}
-                          className="h-7 px-2 text-xs"
-                          onClick={() => setPrimaryPhoto(index)}
-                        >
-                          <Star className="h-3 w-3" />
-                          {photo.isPrimary ? "Primary" : "Set Primary"}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="icon-sm"
-                          variant="ghost"
-                          aria-label="Remove photo"
-                          onClick={() => removePhoto(index)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <FormField
-              control={form.control}
-              name="photoUrl"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Or External Photo URL (optional)</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="https://example.com/photo.jpg"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </section>
-
-          {/* Section 5: Family Contact */}
-          <section className="space-y-4">
-            <div>
-              <h3 className="text-base font-semibold border-b border-border pb-2">
-                5. Family / Next-of-Kin Contact (optional)
-              </h3>
-              <p className="text-xs text-muted-foreground mt-1">
-                Stored securely for case verification. Only displayed publicly if
-                you check consent below.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="familyContact.fullName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Contact Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Family member name" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+            </section>
 
-              <FormField
-                control={form.control}
-                name="familyContact.relationship"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Relationship</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+            {/* Family Contact */}
+            <section className="space-y-4">
+              <div>
+                <h2 className="text-base font-medium border-b border-border pb-2 text-foreground">
+                  Family / next-of-kin contact (optional)
+                </h2>
+                <p className="text-xs text-muted-foreground mt-2">
+                  Stored securely for case verification. Only displayed publicly
+                  if you check consent below.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="familyContact.fullName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contact name</FormLabel>
                       <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select relationship" />
-                        </SelectTrigger>
+                        <Input placeholder="Family member name" {...field} />
                       </FormControl>
-                      <SelectContent>
-                        {FAMILY_RELATIONSHIP_VALUES.map((rel) => (
-                          <SelectItem key={rel} value={rel}>
-                            {RELATIONSHIP_LABELS[rel]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="familyContact.relationship"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Relationship</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select relationship" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {FAMILY_RELATIONSHIP_VALUES.map((rel) => (
+                            <SelectItem key={rel} value={rel}>
+                              {RELATIONSHIP_LABELS[rel]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="familyContact.phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Primary phone</FormLabel>
+                      <FormControl>
+                        <Input placeholder="+251 9" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="familyContact.altPhone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Alternate phone (optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Backup number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
               <FormField
                 control={form.control}
-                name="familyContact.phone"
+                name="familyContact.consentToPublish"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Primary Phone</FormLabel>
+                  <FormItem className="flex items-start gap-3 rounded-lg border border-border p-3 bg-secondary">
                     <FormControl>
-                      <Input placeholder="+251 9..." {...field} />
+                      <input
+                        type="checkbox"
+                        checked={field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                        className="mt-1 h-4 w-4 accent-primary"
+                      />
                     </FormControl>
-                    <FormMessage />
+                    <div className="space-y-0.5">
+                      <FormLabel className="cursor-pointer">
+                        Display this contact publicly on the case page
+                      </FormLabel>
+                      <p className="text-xs text-muted-foreground">
+                        Allows anyone with information to call the family directly.
+                      </p>
+                    </div>
                   </FormItem>
                 )}
               />
+            </section>
 
-              <FormField
-                control={form.control}
-                name="familyContact.altPhone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Alternate Phone (optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Optional backup number" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <FormField
-              control={form.control}
-              name="familyContact.consentToPublish"
-              render={({ field }) => (
-                <FormItem className="flex items-start gap-3 rounded-lg border border-border p-3 bg-background/50">
-                  <FormControl>
-                    <input
-                      type="checkbox"
-                      checked={field.value}
-                      onChange={(e) => field.onChange(e.target.checked)}
-                      className="mt-1 h-4 w-4 accent-primary"
-                    />
-                  </FormControl>
-                  <div className="space-y-0.5">
-                    <FormLabel className="cursor-pointer">
-                      Display this contact publicly on the case page
-                    </FormLabel>
-                    <p className="text-xs text-muted-foreground">
-                      Allows anyone with information to call the family directly.
-                    </p>
-                  </div>
-                </FormItem>
-              )}
-            />
-          </section>
-
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={submitMutation.isPending || uploadMutation.isPending}
-          >
-            {submitMutation.isPending
-              ? isEditMode
-                ? "Updating..."
-                : "Submitting..."
-              : isEditMode
-              ? "Save Changes"
-              : "Submit Case Report"}
-          </Button>
-        </form>
-      </Form>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={submitMutation.isPending || uploadMutation.isPending}
+            >
+              {submitMutation.isPending
+                ? isEditMode
+                  ? "Updating"
+                  : "Submitting"
+                : isEditMode
+                ? "Save changes"
+                : "Submit case report"}
+            </Button>
+          </form>
+        </Form>
+      </div>
     </div>
   );
 }

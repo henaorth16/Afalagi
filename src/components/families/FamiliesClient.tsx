@@ -78,11 +78,11 @@ export default function FamiliesClient() {
     onSuccess: async () => {
       form.reset();
       await queryClient.invalidateQueries({ queryKey: familyKeys.all });
-      toast.success("Family group created.");
+      toast.success("Family group created");
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Failed to create family group."
+        err instanceof Error ? err.message : "Failed to create family group"
       );
     },
   });
@@ -99,11 +99,11 @@ export default function FamiliesClient() {
     }) => updateFamily(familyId, { linkMemberId, unlinkMemberId }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: familyKeys.all });
-      toast.success("Family members updated.");
+      toast.success("Family members updated");
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Failed to update family links."
+        err instanceof Error ? err.message : "Failed to update family links"
       );
     },
   });
@@ -113,11 +113,11 @@ export default function FamiliesClient() {
     onSuccess: async () => {
       setConfirmDeleteId(null);
       await queryClient.invalidateQueries({ queryKey: familyKeys.all });
-      toast.success("Family group deleted.");
+      toast.success("Family group deleted");
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Failed to delete family group."
+        err instanceof Error ? err.message : "Failed to delete family group"
       );
     },
   });
@@ -127,7 +127,7 @@ export default function FamiliesClient() {
       {/* Create Family Form */}
       <Card className="lg:col-span-1 h-fit">
         <CardHeader>
-          <CardTitle className="text-base">Create Family Group</CardTitle>
+          <CardTitle className="text-base">Create family group</CardTitle>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -142,9 +142,9 @@ export default function FamiliesClient() {
                 name="familyName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Family Name</FormLabel>
+                    <FormLabel>Family name</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. Bekele Household" {...field} />
+                      <Input placeholder="Bekele household" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -157,9 +157,9 @@ export default function FamiliesClient() {
                   name="originRegion"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Origin Region</FormLabel>
+                      <FormLabel>Origin region</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g. Amhara" {...field} />
+                        <Input placeholder="Amhara" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -171,9 +171,9 @@ export default function FamiliesClient() {
                   name="originCity"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Origin City</FormLabel>
+                      <FormLabel>Origin city</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g. Gondar" {...field} />
+                        <Input placeholder="Gondar" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -186,9 +186,9 @@ export default function FamiliesClient() {
                 name="currentLocation"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Current Location (optional)</FormLabel>
+                    <FormLabel>Current location (optional)</FormLabel>
                     <FormControl>
-                      <Input placeholder="Where the family currently resides" {...field} />
+                      <Input placeholder="Current city or area" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -201,9 +201,9 @@ export default function FamiliesClient() {
                   name="primaryPhone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Primary Phone</FormLabel>
+                      <FormLabel>Primary phone</FormLabel>
                       <FormControl>
-                        <Input placeholder="+251 9..." {...field} />
+                        <Input placeholder="+251 9" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -217,7 +217,7 @@ export default function FamiliesClient() {
                     <FormItem>
                       <FormLabel>Language</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g. Amharic" {...field} />
+                        <Input placeholder="Amharic" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -233,7 +233,7 @@ export default function FamiliesClient() {
                     <FormLabel>Notes (optional)</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Context about separated relatives or displacement..."
+                        placeholder="Context about separated relatives"
                         {...field}
                       />
                     </FormControl>
@@ -247,7 +247,7 @@ export default function FamiliesClient() {
                 className="w-full"
                 disabled={createMutation.isPending}
               >
-                {createMutation.isPending ? "Creating..." : "Create Family Group"}
+                {createMutation.isPending ? "Creating" : "Create family group"}
               </Button>
             </form>
           </Form>
@@ -258,13 +258,18 @@ export default function FamiliesClient() {
       <div className="lg:col-span-2 space-y-4">
         {isLoading ? (
           <div className="space-y-3">
-            <div className="h-36 rounded-xl border border-border bg-card animate-pulse" />
-            <div className="h-36 rounded-xl border border-border bg-card animate-pulse" />
+            <div className="h-36 rounded-xl border border-border bg-secondary" />
+            <div className="h-36 rounded-xl border border-border bg-secondary" />
           </div>
         ) : families.length === 0 ? (
           <Card className="p-8 text-center space-y-2">
-            <Users className="h-10 w-10 text-muted-foreground mx-auto" />
-            <p className="font-medium">No family groups created yet</p>
+            <Users
+              className="h-8 w-8 text-text-muted mx-auto"
+              strokeWidth={1.5}
+            />
+            <p className="font-medium text-foreground">
+              No family groups created yet
+            </p>
             <p className="text-sm text-muted-foreground">
               Group related missing or found person cases under one family
               profile for coordinated searches.
@@ -283,7 +288,7 @@ export default function FamiliesClient() {
                     <CardTitle className="text-lg">
                       {family.familyName}
                     </CardTitle>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground tabular-nums">
                       {[family.originCity, family.originRegion]
                         .filter(Boolean)
                         .join(", ") || "Origin unspecified"}
@@ -322,7 +327,10 @@ export default function FamiliesClient() {
                       aria-label={`Delete ${family.familyName}`}
                       onClick={() => setConfirmDeleteId(family.id)}
                     >
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2
+                        className="h-4 w-4 text-destructive"
+                        strokeWidth={1.5}
+                      />
                     </Button>
                   )}
                 </CardHeader>
@@ -333,8 +341,8 @@ export default function FamiliesClient() {
                   )}
 
                   <div className="space-y-2">
-                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                      Linked Cases ({family.members.length})
+                    <p className="text-xs font-medium text-muted-foreground tabular-nums">
+                      Linked cases ({family.members.length})
                     </p>
 
                     {family.members.length > 0 ? (
@@ -342,12 +350,12 @@ export default function FamiliesClient() {
                         {family.members.map((member) => (
                           <div
                             key={member.id}
-                            className="flex items-center justify-between gap-2 rounded-lg border border-border p-2.5"
+                            className="flex items-center justify-between gap-2 rounded-lg border border-border p-3"
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <Link
                                 href={`/missings/${member.id}`}
-                                className="font-medium hover:text-primary truncate"
+                                className="font-medium hover:text-primary transition-colors duration-150 truncate"
                               >
                                 {member.fullName}
                               </Link>
@@ -365,7 +373,7 @@ export default function FamiliesClient() {
                                 })
                               }
                             >
-                              <Unlink className="h-3.5 w-3.5" />
+                              <Unlink className="h-3.5 w-3.5" strokeWidth={1.5} />
                               Unlink
                             </Button>
                           </div>
@@ -373,14 +381,17 @@ export default function FamiliesClient() {
                       </div>
                     ) : (
                       <p className="text-xs text-muted-foreground">
-                        No cases linked to this family yet.
+                        No cases linked to this family yet
                       </p>
                     )}
                   </div>
 
                   {linkableCases.length > 0 && (
                     <div className="flex items-center gap-2 pt-1">
-                      <Link2 className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <Link2
+                        className="h-4 w-4 text-text-muted shrink-0"
+                        strokeWidth={1.5}
+                      />
                       <Select
                         value=""
                         onValueChange={(caseId) =>
@@ -390,8 +401,8 @@ export default function FamiliesClient() {
                           })
                         }
                       >
-                        <SelectTrigger className="w-full h-9 text-xs">
-                          <SelectValue placeholder="Link one of your reported cases..." />
+                        <SelectTrigger size="sm" className="w-full text-xs">
+                          <SelectValue placeholder="Link a reported case" />
                         </SelectTrigger>
                         <SelectContent>
                           {linkableCases.map((c) => (

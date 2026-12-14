@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PlusCircle } from "lucide-react";
+import { Plus, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DashboardClient from "@/components/dashboard/DashboardClient";
 import { prisma } from "@/lib/prisma";
-import { getCurrentSession } from "@/lib/session";
+import { getCurrentSession, isModeratorOrAuthority } from "@/lib/session";
 
 export default async function DashboardPage() {
   const session = await getCurrentSession();
@@ -12,7 +12,7 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const [families, sightings] = await Promise.all([
+  const [families, sightings, isModerator] = await Promise.all([
     prisma.family.findMany({
       where: { createdById: session.user.id },
       orderBy: { createdAt: "desc" },
@@ -50,23 +50,36 @@ export default async function DashboardPage() {
         },
       },
     }),
+    isModeratorOrAuthority(session.user.id),
   ]);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground text-sm mt-1">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-medium tracking-[-0.02em] text-foreground">
+            Dashboard
+          </h1>
+          <p className="text-muted-foreground text-sm">
             Signed in as {session.user.name || session.user.email}
           </p>
         </div>
-        <Button asChild>
-          <Link href="/missings/new">
-            <PlusCircle className="h-4 w-4" />
-            Report Missing Person
-          </Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {isModerator && (
+            <Button asChild variant="outline">
+              <Link href="/admin">
+                <ShieldCheck className="h-4 w-4" strokeWidth={1.5} />
+                Moderation queue
+              </Link>
+            </Button>
+          )}
+          <Button asChild>
+            <Link href="/missings/new">
+              <Plus className="h-4 w-4" strokeWidth={1.5} />
+              Report missing person
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <DashboardClient

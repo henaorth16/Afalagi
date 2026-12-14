@@ -35,11 +35,13 @@ export default async function EditMissingPersonPage({
   const allowed = await canManageCase(session.user.id, person.reporterId);
   if (!allowed) {
     return (
-      <div className="max-w-xl mx-auto my-12 p-6 rounded-2xl border border-border bg-card text-center space-y-2">
-        <h2 className="text-xl font-semibold">Access Denied</h2>
-        <p className="text-sm text-muted-foreground">
-          You do not have permission to edit this missing-person record.
-        </p>
+      <div className="max-w-xl mx-auto my-12 px-4">
+        <div className="p-6 rounded-xl border border-border bg-card text-center space-y-2">
+          <h1 className="text-xl font-medium text-foreground">Access denied</h1>
+          <p className="text-sm text-muted-foreground">
+            You do not have permission to edit this missing-person record.
+          </p>
+        </div>
       </div>
     );
   }

@@ -81,13 +81,13 @@ export default function DashboardClient({
       id: string;
       status: "ACTIVE" | "FOUND" | "REUNITED" | "CLOSED";
     }) => updateMissingPersonStatus(id, { status }),
-    onSuccess: async () => {
+      onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: missingPersonKeys.all });
-      toast.success("Case status updated.");
+      toast.success("Case status updated");
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Failed to update status."
+        err instanceof Error ? err.message : "Failed to update status"
       );
     },
   });
@@ -97,11 +97,11 @@ export default function DashboardClient({
     onSuccess: async () => {
       setConfirmDeleteId(null);
       await queryClient.invalidateQueries({ queryKey: missingPersonKeys.all });
-      toast.success("Case archived.");
+      toast.success("Case archived");
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Failed to archive case."
+        err instanceof Error ? err.message : "Failed to archive case"
       );
     },
   });
@@ -125,66 +125,60 @@ export default function DashboardClient({
         <div className="rounded-xl border border-primary-border bg-primary-light px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
           <span>
             You have{" "}
-            <strong className="text-primary">{pendingSightingAlerts}</strong>{" "}
-            new unreviewed community sighting tip
-            {pendingSightingAlerts === 1 ? "" : "s"} on your cases.
+            <strong className="font-medium text-[#9a3412] tabular-nums">
+              {pendingSightingAlerts}
+            </strong>{" "}
+            unreviewed community sighting tip
+            {pendingSightingAlerts === 1 ? "" : "s"} on your cases
           </span>
           <a
             href="#recent-sightings"
-            className="text-primary font-medium hover:underline"
+            className="text-[#9a3412] font-medium hover:underline"
           >
-            Review Sightings
+            Review sightings
           </a>
         </div>
       )}
       {/* Stats Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader className="pb-1">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Total Cases
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-bold">
+        <div className="rounded-xl border border-border bg-card p-5 space-y-2">
+          <p className="text-xs text-muted-foreground">Total cases</p>
+          <p className="text-3xl font-medium text-foreground tabular-nums leading-none">
             {isLoading ? "—" : cases.length}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-1">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Active Searches
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-bold text-primary">
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-5 space-y-2">
+          <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+            Active searches
+          </p>
+          <p className="text-3xl font-medium text-primary tabular-nums leading-none">
             {isLoading ? "—" : activeCount}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-1">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Found / Reunited
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-bold text-success">
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-5 space-y-2">
+          <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+            Found / reunited
+          </p>
+          <p className="text-3xl font-medium text-foreground tabular-nums leading-none">
             {isLoading ? "—" : resolvedCount}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-1">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Sightings Logged
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-bold">
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-5 space-y-2">
+          <p className="text-xs text-muted-foreground">Sightings logged</p>
+          <p className="text-3xl font-medium text-foreground tabular-nums leading-none">
             {isLoading ? "—" : totalSightings}
-          </CardContent>
-        </Card>
+          </p>
+        </div>
       </div>
 
       {/* Reported Cases */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Your Reported Cases</h2>
+          <h2 className="text-xl font-medium tracking-[-0.01em] text-foreground">
+            Your reported cases
+          </h2>
         </div>
 
         {isLoading ? (
@@ -192,7 +186,7 @@ export default function DashboardClient({
             {Array.from({ length: 3 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-24 rounded-xl border border-border bg-card animate-pulse"
+                className="h-24 rounded-xl border border-border bg-secondary"
               />
             ))}
           </div>
@@ -201,7 +195,7 @@ export default function DashboardClient({
             <p className="text-sm text-destructive">
               {error instanceof Error
                 ? error.message
-                : "Could not load your cases."}
+                : "Could not load your cases"}
             </p>
             <Button type="button" variant="outline" onClick={() => refetch()}>
               Retry
@@ -209,17 +203,22 @@ export default function DashboardClient({
           </Card>
         ) : cases.length === 0 ? (
           <Card className="p-8 text-center space-y-3">
-            <FolderOpen className="h-10 w-10 text-muted-foreground mx-auto" />
+            <FolderOpen
+              className="h-8 w-8 text-text-muted mx-auto"
+              strokeWidth={1.5}
+            />
             <div className="space-y-1">
-              <p className="font-medium">No reported cases yet</p>
+              <p className="font-medium text-foreground">No reported cases yet</p>
               <p className="text-sm text-muted-foreground">
                 Submit a missing or found person report to manage updates and
                 sightings here.
               </p>
             </div>
-            <Button asChild>
-              <Link href="/missings/new">Create First Report</Link>
-            </Button>
+            <div>
+              <Button asChild>
+                <Link href="/missings/new">Create first report</Link>
+              </Button>
+            </div>
           </Card>
         ) : (
           <div className="space-y-3">
@@ -231,7 +230,7 @@ export default function DashboardClient({
                 <Card key={person.id} className="p-4">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex items-start gap-4">
-                      <div className="h-16 w-16 rounded-lg border border-border bg-muted overflow-hidden shrink-0 flex items-center justify-center">
+                      <div className="h-16 w-16 rounded-lg border border-border bg-secondary overflow-hidden shrink-0 flex items-center justify-center">
                         {coverPhoto ? (
                           <img
                             src={coverPhoto}
@@ -239,7 +238,10 @@ export default function DashboardClient({
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <User className="h-7 w-7 text-muted-foreground/50" />
+                          <User
+                            className="h-6 w-6 text-text-muted"
+                            strokeWidth={1.5}
+                          />
                         )}
                       </div>
 
@@ -247,7 +249,7 @@ export default function DashboardClient({
                         <div className="flex flex-wrap items-center gap-2">
                           <Link
                             href={`/missings/${person.id}`}
-                            className="font-semibold text-base hover:text-primary transition-colors"
+                            className="font-medium text-base text-foreground hover:text-primary transition-colors duration-150"
                           >
                             {person.fullName}
                           </Link>
@@ -257,16 +259,22 @@ export default function DashboardClient({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5" />
+                          <span className="flex items-center gap-1.5">
+                            <MapPin
+                              className="h-3.5 w-3.5 text-text-muted"
+                              strokeWidth={1.5}
+                            />
                             {person.lastSeenPlace}
                           </span>
-                          <span className="flex items-center gap-1">
-                            <Eye className="h-3.5 w-3.5" />
+                          <span className="flex items-center gap-1.5 tabular-nums">
+                            <Eye
+                              className="h-3.5 w-3.5 text-text-muted"
+                              strokeWidth={1.5}
+                            />
                             {person._count.sightings} sighting
                             {person._count.sightings === 1 ? "" : "s"}
                           </span>
-                          <span className="font-mono">
+                          <span className="font-mono tabular-nums">
                             #{person.caseNumber.slice(-6)}
                           </span>
                         </div>
@@ -295,29 +303,29 @@ export default function DashboardClient({
                           })
                         }
                       >
-                        <SelectTrigger className="w-36 h-8 text-xs">
-                          <SelectValue placeholder="Set Status" />
+                        <SelectTrigger size="sm" className="w-36 text-xs">
+                          <SelectValue placeholder="Set status" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="ACTIVE">Active</SelectItem>
-                          <SelectItem value="FOUND">Mark Found</SelectItem>
+                          <SelectItem value="FOUND">Mark found</SelectItem>
                           <SelectItem value="REUNITED">
-                            Mark Reunited
+                            Mark reunited
                           </SelectItem>
-                          <SelectItem value="CLOSED">Close Case</SelectItem>
+                          <SelectItem value="CLOSED">Close case</SelectItem>
                         </SelectContent>
                       </Select>
 
                       <Button asChild size="sm" variant="outline">
                         <Link href={`/missings/${person.id}`}>
-                          <ExternalLink className="h-3.5 w-3.5" />
+                          <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
                           View
                         </Link>
                       </Button>
 
                       <Button asChild size="sm" variant="secondary">
                         <Link href={`/missings/edit/${person.id}`}>
-                          <Edit className="h-3.5 w-3.5" />
+                          <Edit className="h-3.5 w-3.5" strokeWidth={1.5} />
                           Edit
                         </Link>
                       </Button>
@@ -345,12 +353,15 @@ export default function DashboardClient({
                       ) : (
                         <Button
                           type="button"
-                          size="sm"
+                          size="icon-sm"
                           variant="ghost"
                           aria-label={`Archive ${person.fullName}`}
                           onClick={() => setConfirmDeleteId(person.id)}
                         >
-                          <Trash2 className="h-4 w-4 text-destructive" />
+                          <Trash2
+                            className="h-4 w-4 text-destructive"
+                            strokeWidth={1.5}
+                          />
                         </Button>
                       )}
                     </div>
@@ -366,12 +377,15 @@ export default function DashboardClient({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Users className="h-4 w-4 text-primary" />
-              Family Groups ({families.length})
+            <CardTitle className="text-base flex items-center gap-2 tabular-nums">
+              <Users
+                className="h-4 w-4 text-muted-foreground"
+                strokeWidth={1.5}
+              />
+              Family groups ({families.length})
             </CardTitle>
             <Button asChild size="sm" variant="outline">
-              <Link href="/families">Manage Families</Link>
+              <Link href="/families">Manage families</Link>
             </Button>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
@@ -389,7 +403,7 @@ export default function DashboardClient({
                         .join(", ") || "Origin unspecified"}
                     </p>
                   </div>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-xs text-muted-foreground tabular-nums">
                     {family.memberCount} linked case
                     {family.memberCount === 1 ? "" : "s"}
                   </span>
@@ -397,8 +411,8 @@ export default function DashboardClient({
               ))
             ) : (
               <p className="text-muted-foreground">
-                No family groups created yet. Multi-member family grouping will
-                expand in Phase 3.
+                No family groups created yet. Create a household group to link
+                related cases.
               </p>
             )}
           </CardContent>
@@ -406,9 +420,12 @@ export default function DashboardClient({
 
         <Card id="recent-sightings">
           <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Eye className="h-4 w-4 text-primary" />
-              Recent Sightings on Your Cases ({recentSightings.length})
+            <CardTitle className="text-base flex items-center gap-2 tabular-nums">
+              <Eye
+                className="h-4 w-4 text-muted-foreground"
+                strokeWidth={1.5}
+              />
+              Recent sightings on your cases ({recentSightings.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
@@ -421,11 +438,11 @@ export default function DashboardClient({
                   <div className="flex items-center justify-between gap-2">
                     <Link
                       href={`/missings/${sighting.missingPersonId}`}
-                      className="font-medium hover:text-primary"
+                      className="font-medium hover:text-primary transition-colors duration-150"
                     >
                       {sighting.personName}
                     </Link>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-muted-foreground tabular-nums">
                       {new Date(sighting.seenAt).toLocaleDateString()}
                     </span>
                   </div>
@@ -436,7 +453,7 @@ export default function DashboardClient({
                     {sighting.description}
                   </p>
                   {(sighting.reporterName || sighting.reporterPhone) && (
-                    <p className="text-xs text-primary pt-1">
+                    <p className="text-xs text-primary pt-1 tabular-nums">
                       Tip contact:{" "}
                       {[sighting.reporterName, sighting.reporterPhone]
                         .filter(Boolean)
@@ -457,7 +474,7 @@ export default function DashboardClient({
               ))
             ) : (
               <p className="text-muted-foreground">
-                No sightings submitted for your cases yet.
+                No sightings submitted for your cases yet
               </p>
             )}
           </CardContent>
