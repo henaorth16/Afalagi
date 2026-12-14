@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  buildStatusTimestamps,
+  isValidStatusTransition,
+} from "@/lib/case-lifecycle";
 import { prisma } from "@/lib/prisma";
 import { canManageCase, getCurrentSession } from "@/lib/session";
 import {
   mapMissingPersonWriteData,
   missingPersonApiSchema,
+  missingPersonStatusPatchSchema,
 } from "@/lib/validation-schemas";
 
 type RouteContext = {
@@ -172,26 +177,71 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       );
     }
 
-    const writeData = mapMissingPersonWriteData(parsed.data);
+    const { personData, photos, familyContact } = mapMissingPersonWriteData(
+      parsed.data
+    );
     const now = new Date();
-    const statusChanged = existing.status !== writeData.status;
+    const statusChanged = existing.status !== personData.status;
 
     const updatedRecord = await prisma.$transaction(async (tx) => {
       const updated = await tx.missingPerson.update({
         where: { id },
         data: {
-          ...writeData,
+          ...personData,
           foundAt:
-            (writeData.status === "FOUND" || writeData.status === "REUNITED") &&
+            (personData.status === "FOUND" ||
+              personData.status === "REUNITED") &&
             !existing.foundAt
               ? now
               : existing.foundAt,
           closedAt:
-            writeData.status === "CLOSED" && !existing.closedAt
+            personData.status === "CLOSED" && !existing.closedAt
               ? now
               : existing.closedAt,
         },
       });
+
+      await tx.personPhoto.deleteMany({ where: { missingPersonId: id } });
+      if (photos.length > 0) {
+        await tx.personPhoto.createMany({
+          data: photos.map((photo) => ({
+            ...photo,
+            missingPersonId: id,
+          })),
+        });
+      }
+
+      if (familyContact) {
+        const existingPrimary = await tx.familyContact.findFirst({
+          where: { missingPersonId: id, isPrimary: true },
+          select: { id: true },
+        });
+
+        if (existingPrimary) {
+          await tx.familyContact.update({
+            where: { id: existingPrimary.id },
+            data: {
+              fullName: familyContact.fullName,
+              relationship: familyContact.relationship,
+              phone: familyContact.phone,
+              altPhone: familyContact.altPhone,
+              consentToPublish: familyContact.consentToPublish,
+            },
+          });
+        } else {
+          await tx.familyContact.create({
+            data: {
+              fullName: familyContact.fullName,
+              relationship: familyContact.relationship,
+              phone: familyContact.phone,
+              altPhone: familyContact.altPhone,
+              consentToPublish: familyContact.consentToPublish,
+              isPrimary: true,
+              missingPersonId: id,
+            },
+          });
+        }
+      }
 
       if (statusChanged) {
         await tx.caseUpdate.create({
@@ -199,8 +249,8 @@ export async function PUT(req: NextRequest, context: RouteContext) {
             missingPersonId: id,
             actorId: session.user.id,
             previousStatus: existing.status,
-            newStatus: writeData.status,
-            note: `Status updated from ${existing.status} to ${writeData.status}`,
+            newStatus: personData.status,
+            note: `Status updated from ${existing.status} to ${personData.status}`,
           },
         });
       }
@@ -213,6 +263,108 @@ export async function PUT(req: NextRequest, context: RouteContext) {
     console.error("Error updating record:", error);
     return NextResponse.json(
       { error: "Failed to update missing person record." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: NextRequest, context: RouteContext) {
+  const session = await getCurrentSession();
+  if (!session?.user?.id) {
+    return NextResponse.json(
+      { error: "Authentication required." },
+      { status: 401 }
+    );
+  }
+
+  const { id } = await context.params;
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON request body." },
+      { status: 400 }
+    );
+  }
+
+  const parsed = missingPersonStatusPatchSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "Validation failed.",
+        details: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const existing = await prisma.missingPerson.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        id: true,
+        reporterId: true,
+        status: true,
+        foundAt: true,
+        closedAt: true,
+      },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Record not found." }, { status: 404 });
+    }
+
+    const allowed = await canManageCase(session.user.id, existing.reporterId);
+    if (!allowed) {
+      return NextResponse.json(
+        { error: "You do not have permission to update this record." },
+        { status: 403 }
+      );
+    }
+
+    const { status, note } = parsed.data;
+    if (!isValidStatusTransition(existing.status, status)) {
+      return NextResponse.json(
+        {
+          error: `Invalid status transition from ${existing.status} to ${status}.`,
+        },
+        { status: 400 }
+      );
+    }
+
+    const timestamps = buildStatusTimestamps(status, existing);
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const record = await tx.missingPerson.update({
+        where: { id },
+        data: {
+          status,
+          ...timestamps,
+        },
+      });
+
+      await tx.caseUpdate.create({
+        data: {
+          missingPersonId: id,
+          actorId: session.user.id,
+          previousStatus: existing.status,
+          newStatus: status,
+          note:
+            note ||
+            `Status updated from ${existing.status} to ${status}`,
+        },
+      });
+
+      return record;
+    });
+
+    return NextResponse.json(updated, { status: 200 });
+  } catch (error) {
+    console.error("Error updating status:", error);
+    return NextResponse.json(
+      { error: "Failed to update case status." },
       { status: 500 }
     );
   }

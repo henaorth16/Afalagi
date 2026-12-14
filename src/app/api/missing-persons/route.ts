@@ -22,12 +22,30 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const { q, status, caseType, gender, region, city, page, limit } = parsed.data;
+  const { q, status, caseType, gender, region, city, mine, page, limit } =
+    parsed.data;
   const skip = (page - 1) * limit;
+
+  let reporterIdFilter: string | undefined;
+  if (mine === "true") {
+    const session = await getCurrentSession();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+    reporterIdFilter = session.user.id;
+  }
 
   const where: Prisma.MissingPersonWhereInput = {
     deletedAt: null,
-    status: status ?? { notIn: ["ARCHIVED", "PENDING_REVIEW"] },
+    ...(reporterIdFilter ? { reporterId: reporterIdFilter } : {}),
+    status:
+      status ??
+      (reporterIdFilter
+        ? { not: "ARCHIVED" }
+        : { notIn: ["ARCHIVED", "PENDING_REVIEW"] }),
     ...(caseType ? { caseType } : {}),
     ...(gender ? { gender } : {}),
     ...(region
@@ -40,6 +58,7 @@ export async function GET(req: NextRequest) {
       ? {
           OR: [
             { fullName: { contains: q, mode: "insensitive" } },
+            { aliases: { has: q } },
             { lastSeenPlace: { contains: q, mode: "insensitive" } },
             { lastSeenCity: { contains: q, mode: "insensitive" } },
             { lastSeenRegion: { contains: q, mode: "insensitive" } },
@@ -64,6 +83,7 @@ export async function GET(req: NextRequest) {
           isVerified: true,
           isVulnerable: true,
           fullName: true,
+          aliases: true,
           gender: true,
           dob: true,
           estimatedAge: true,
@@ -139,16 +159,41 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const writeData = mapMissingPersonWriteData(parsed.data);
+  const { personData, photos, familyContact } = mapMissingPersonWriteData(
+    parsed.data
+  );
 
   try {
     const createdRecord = await prisma.$transaction(async (tx) => {
       const person = await tx.missingPerson.create({
         data: {
-          ...writeData,
+          ...personData,
           reporterId: session.user.id,
         },
       });
+
+      if (photos.length > 0) {
+        await tx.personPhoto.createMany({
+          data: photos.map((photo) => ({
+            ...photo,
+            missingPersonId: person.id,
+          })),
+        });
+      }
+
+      if (familyContact) {
+        await tx.familyContact.create({
+          data: {
+            fullName: familyContact.fullName,
+            relationship: familyContact.relationship,
+            phone: familyContact.phone,
+            altPhone: familyContact.altPhone,
+            consentToPublish: familyContact.consentToPublish,
+            isPrimary: true,
+            missingPersonId: person.id,
+          },
+        });
+      }
 
       await tx.caseUpdate.create({
         data: {
