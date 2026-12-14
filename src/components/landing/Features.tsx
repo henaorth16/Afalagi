@@ -1,142 +1,106 @@
-"use client";
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
-  Users,
-  Search,
-  Shield,
-  Bell,
-  Brain,
-  Lock,
+  Eye,
   Globe,
-  MessageSquare,
-  Link2,
-  HeartHandshake,
+  Lock,
+  Printer,
+  Search,
+  ShieldCheck,
+  Users,
 } from "lucide-react";
-import { motion } from "motion/react";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const settings = {
-  dots: true,
-  infinite: true,
-  speed: 500,
-  slidesToShow: 3,
-  slidesToScroll: 1,
-  responsive: [
-    {
-      breakpoint: 510,
-      settings: {
-        slidesToShow: 1,
-      },
-    },
-  ],
-};
-
-const features = [
+const capabilities = [
   {
-    title: "Family & Missing Person Search",
+    title: "Searchable Case Directory",
     description:
-      "Post, browse, and track missing family members using smart search, filters, and updates.",
+      "Filter missing and found person reports by name, alias, city, region, or case number with fast pagination.",
     icon: Search,
   },
   {
-    title: "Police & Agency Dashboard",
+    title: "Family Grouping & Contacts",
     description:
-      "A secure portal for verified authorities to manage, cross-link, and solve missing or wanted cases.",
-    icon: Shield,
-  },
-  {
-    title: "Community-Powered Assistance",
-    description:
-      "Local users receive alerts, share sightings, and help verify reports through anonymous tips.",
+      "Link related relatives under one household profile and choose whether family phone numbers appear publicly.",
     icon: Users,
   },
   {
-    title: "AI & Data Intelligence",
+    title: "Confidential Sighting Tips",
     description:
-      "Facial recognition, geo-tagging, and similarity detection for faster and smarter matching.",
-    icon: Brain,
+      "Community members can report sightings anonymously or with contact info kept private to case owners and moderators.",
+    icon: Eye,
   },
   {
-    title: "Privacy & Verification",
+    title: "Printable QR Posters",
     description:
-      "Multi-step identity checks, consent-based data sharing, and human moderation for trust and safety.",
-    icon: Lock,
+      "Generate a clean, print-ready poster for any case with a scannable QR code pointing straight to live updates.",
+    icon: Printer,
   },
   {
-    title: "Awareness & Impact",
+    title: "Moderator Verification",
     description:
-      "Social media integration, real success stories, and safety education to empower communities.",
-    icon: Bell,
+      "Trusted authorities and moderators review pending reports, verify cases, and filter false sighting leads.",
+    icon: ShieldCheck,
   },
   {
-    title: "Communication & Coordination",
+    title: "Privacy & Bilingual Ready",
     description:
-      "In-app chat, updates, and multi-language support to connect families, volunteers, and officials.",
-    icon: MessageSquare,
-  },
-  {
-    title: "Integrations & Partnerships",
-    description:
-      "Connect with government, NGOs, and relief databases to expand search reach and reliability.",
-    icon: Link2,
-  },
-  {
-    title: "Additional & Future Features",
-    description:
-      "Offline reports via SMS, printable posters, reward systems, and timeline-based case tracking.",
+      "Owner-only edit controls, soft-delete audit trails, and instant switching between English and Amharic.",
     icon: Globe,
   },
 ];
+
 export default function Features() {
-
   return (
-    <div className="min-h-screen container relative py-8 px-4 text-gray-900">      
-
-      {/* Features Section */}
-      <section className="py-16 px-6 max-w-6xl mx-auto">
-        <div className="text-center mb-10">
-          <Badge variant="outline" className="mb-2 text-3xl p-2 px-4 text-primary">
-            Features
-          </Badge>
-          <h2 className="text-3xl text-muted-foreground font-semibold tracking-tight">
-            What Makes Afalagi Powerful
+    <section className="py-14 sm:py-16 bg-background">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            Platform Capabilities
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Designed for clarity, trust, and speed
           </h2>
-          <p className="text-muted mt-2">
-            Combining humanity and technology to make a real difference.
+          <p className="text-sm sm:text-base text-muted-foreground">
+            Every tool in Afalagi supports real-world coordination between
+            families, communities, and authorities.
           </p>
         </div>
 
-        <div className="">
-          <Slider {...settings} className="mx-auto gap-4">
-          {features.map((feature, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-            >
-              <Card className=" border min-h-[200px] mx-2 border-accent bg-transparent hover:opacity-60 transition hover:shadow-2xl rounded-2xl">
-                <CardHeader className="flex flex-row items-center gap-3">
-                  <feature.icon className="h-6 w-6 text-primary" />
-                  <CardTitle className="text-lg">{feature.title}</CardTitle>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {capabilities.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Card key={item.title} className="gap-3 py-5">
+                <CardHeader className="flex flex-row items-center gap-3 pb-0">
+                  <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary-border bg-primary-light text-primary">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <CardTitle className="text-base">{item.title}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground text-sm">
-                    {feature.description}
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {item.description}
                   </p>
                 </CardContent>
               </Card>
-            </motion.div>
-          ))}
-          </Slider>
+            );
+          })}
         </div>
-      </section>
-     
-    </div>
+
+        <div className="rounded-xl border border-border bg-secondary p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <Lock className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="text-sm font-semibold text-foreground">
+                Built with family privacy first
+              </p>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Contact numbers are never published without explicit consent, and
+                every status change is recorded in the case timeline.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
