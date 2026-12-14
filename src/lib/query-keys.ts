@@ -8,3 +8,13 @@ export const missingPersonKeys = {
   details: () => [...missingPersonKeys.all, "detail"] as const,
   detail: (id: string) => [...missingPersonKeys.details(), id] as const,
 };
+
+export const familyKeys = {
+  all: ["families"] as const,
+  list: () => [...familyKeys.all, "list"] as const,
+};
+
+export const adminKeys = {
+  all: ["admin"] as const,
+  queue: () => [...adminKeys.all, "queue"] as const,
+};

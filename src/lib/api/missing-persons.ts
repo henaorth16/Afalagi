@@ -1,5 +1,8 @@
 import { apiClient } from "@/lib/axios";
-import type { MissingPersonFormValues } from "@/lib/validation-schemas";
+import type {
+  MissingPersonFormValues,
+  SightingCreateInput,
+} from "@/lib/validation-schemas";
 
 export interface MissingPersonListItem {
   id: string;
@@ -15,6 +18,7 @@ export interface MissingPersonListItem {
   isVerified: boolean;
   isVulnerable: boolean;
   fullName: string;
+  aliases: string[];
   gender: "MALE" | "FEMALE" | "OTHER" | "UNKNOWN";
   dob: string | null;
   estimatedAge: number | null;
@@ -53,8 +57,16 @@ export interface MissingPersonQueryParams {
   gender?: string;
   region?: string;
   city?: string;
+  mine?: "true" | "false";
   page?: number;
   limit?: number;
+}
+
+export interface UploadResponse {
+  filename: string;
+  url: string;
+  size: number;
+  mimeType: string;
 }
 
 export async function getMissingPersons(params?: MissingPersonQueryParams) {
@@ -66,9 +78,9 @@ export async function getMissingPersons(params?: MissingPersonQueryParams) {
 }
 
 export async function getMissingPerson(id: string) {
-  const { data } = await apiClient.get<MissingPersonListItem & Record<string, unknown>>(
-    `/missing-persons/${id}`
-  );
+  const { data } = await apiClient.get<
+    MissingPersonListItem & Record<string, unknown>
+  >(`/missing-persons/${id}`);
   return data;
 }
 
@@ -85,9 +97,55 @@ export async function updateMissingPerson(
   return data;
 }
 
+export async function updateMissingPersonStatus(
+  id: string,
+  payload: {
+    status: "ACTIVE" | "FOUND" | "REUNITED" | "CLOSED";
+    note?: string;
+  }
+) {
+  const { data } = await apiClient.patch(
+    `/missing-persons/${id}/status`,
+    payload
+  );
+  return data;
+}
+
+export async function submitSighting(
+  caseId: string,
+  payload: SightingCreateInput
+) {
+  const { data } = await apiClient.post(
+    `/missing-persons/${caseId}/sightings`,
+    payload
+  );
+  return data;
+}
+
 export async function deleteMissingPerson(id: string) {
   const { data } = await apiClient.delete<{ message: string }>(
     `/missing-persons/${id}`
   );
+  return data;
+}
+
+export async function uploadPhoto(
+  file: File,
+  onProgress?: (percent: number) => void
+) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const { data } = await apiClient.post<UploadResponse>("/uploads", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+    onUploadProgress: (event) => {
+      if (onProgress && event.total) {
+        onProgress(Math.round((event.loaded * 100) / event.total));
+      }
+    },
+  });
+
   return data;
 }
