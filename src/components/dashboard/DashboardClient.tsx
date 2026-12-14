@@ -121,7 +121,7 @@ export default function DashboardClient({
   return (
     <div className="space-y-8">
       {pendingSightingAlerts > 0 && (
-        <div className="rounded-xl border border-primary/40 bg-primary/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+        <div className="rounded-xl border border-primary-border bg-primary-light px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
           <span>
             You have{" "}
             <strong className="text-primary">{pendingSightingAlerts}</strong>{" "}
@@ -164,7 +164,7 @@ export default function DashboardClient({
               Found / Reunited
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-bold text-emerald-400">
+          <CardContent className="text-2xl font-bold text-success">
             {isLoading ? "—" : resolvedCount}
           </CardContent>
         </Card>

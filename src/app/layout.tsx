@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
+import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import QueryProvider from "@/components/providers/QueryProvider";
 import { Toaster } from "@/components/ui/sonner";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -45,13 +46,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased dark min-h-screen flex flex-col`}
+        className={`${inter.variable} ${geistMono.variable} min-h-screen flex flex-col bg-background text-foreground`}
       >
-        <QueryProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Toaster position="top-center" />
-        </QueryProvider>
+        <LanguageProvider>
+          <QueryProvider>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Toaster position="top-center" />
+          </QueryProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

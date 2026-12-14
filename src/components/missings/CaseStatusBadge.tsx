@@ -4,34 +4,34 @@ import { Badge } from "@/components/ui/badge";
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   PENDING_REVIEW: {
     label: "Pending Review",
-    className: "border-amber-500/40 bg-amber-500/15 text-amber-300",
+    className: "border-amber-200 bg-amber-50 text-amber-800",
   },
   ACTIVE: {
     label: "Active",
-    className: "border-orange-500/40 bg-orange-500/15 text-orange-300",
+    className: "border-primary-border bg-primary-light text-orange-800",
   },
   FOUND: {
     label: "Found",
-    className: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-800",
   },
   REUNITED: {
     label: "Reunited",
-    className: "border-green-500/40 bg-green-500/15 text-green-300",
+    className: "border-green-200 bg-green-50 text-green-800",
   },
   CLOSED: {
     label: "Closed",
-    className: "border-border bg-muted text-muted-foreground",
+    className: "border-border bg-secondary text-muted-foreground",
   },
   ARCHIVED: {
     label: "Archived",
-    className: "border-border bg-muted text-muted-foreground",
+    className: "border-border bg-secondary text-muted-foreground",
   },
 };
 
 export function CaseStatusBadge({ status }: { status: string }) {
   const config = STATUS_STYLES[status] ?? {
     label: status,
-    className: "border-border bg-muted text-muted-foreground",
+    className: "border-border bg-secondary text-muted-foreground",
   };
   return (
     <Badge variant="outline" className={config.className}>
@@ -43,7 +43,10 @@ export function CaseStatusBadge({ status }: { status: string }) {
 
 export function CaseTypeBadge({ caseType }: { caseType: string }) {
   return (
-    <Badge variant="secondary">
+    <Badge
+      variant="secondary"
+      className="border border-border bg-secondary text-foreground"
+    >
       {caseType === "FOUND_PERSON" ? "Found Person" : "Missing Person"}
     </Badge>
   );
@@ -51,10 +54,7 @@ export function CaseTypeBadge({ caseType }: { caseType: string }) {
 
 export function VulnerableBadge() {
   return (
-    <Badge
-      variant="outline"
-      className="border-red-500/40 bg-red-500/15 text-red-300"
-    >
+    <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">
       <AlertTriangle className="h-3 w-3" />
       Priority
     </Badge>
@@ -65,7 +65,7 @@ export function VerifiedBadge() {
   return (
     <Badge
       variant="outline"
-      className="border-blue-500/40 bg-blue-500/15 text-blue-300"
+      className="border-blue-200 bg-blue-50 text-blue-700"
     >
       <ShieldCheck className="h-3 w-3" />
       Verified
