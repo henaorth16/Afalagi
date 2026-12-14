@@ -7,97 +7,102 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const capabilities = [
   {
-    title: "Searchable Case Directory",
+    title: "Searchable case directory",
     description:
       "Filter missing and found person reports by name, alias, city, region, or case number with fast pagination.",
     icon: Search,
   },
   {
-    title: "Family Grouping & Contacts",
+    title: "Family grouping and contacts",
     description:
-      "Link related relatives under one household profile and choose whether family phone numbers appear publicly.",
+      "Link related relatives under one household profile and control whether family phone numbers appear publicly.",
     icon: Users,
   },
   {
-    title: "Confidential Sighting Tips",
+    title: "Confidential sighting tips",
     description:
-      "Community members can report sightings anonymously or with contact info kept private to case owners and moderators.",
+      "Community members can submit sightings anonymously or with contact details kept private to owners and moderators.",
     icon: Eye,
   },
   {
-    title: "Printable QR Posters",
+    title: "Printable QR posters",
     description:
-      "Generate a clean, print-ready poster for any case with a scannable QR code pointing straight to live updates.",
+      "Generate a high-contrast, print-ready poster for any case with a scannable QR code pointing to live updates.",
     icon: Printer,
   },
   {
-    title: "Moderator Verification",
+    title: "Moderator verification",
     description:
       "Trusted authorities and moderators review pending reports, verify cases, and filter false sighting leads.",
     icon: ShieldCheck,
   },
   {
-    title: "Privacy & Bilingual Ready",
+    title: "Owner controls and bilingual support",
     description:
-      "Owner-only edit controls, soft-delete audit trails, and instant switching between English and Amharic.",
+      "Owner-only edit permissions, archived audit trails, and instant switching between English and Amharic.",
     icon: Globe,
   },
 ];
 
 export default function Features() {
   return (
-    <section className="py-14 sm:py-16 bg-background">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Platform Capabilities
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Designed for clarity, trust, and speed
-          </h2>
-          <p className="text-sm sm:text-base text-muted-foreground">
-            Every tool in Afalagi supports real-world coordination between
-            families, communities, and authorities.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {capabilities.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Card key={item.title} className="gap-3 py-5">
-                <CardHeader className="flex flex-row items-center gap-3 pb-0">
-                  <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary-border bg-primary-light text-primary">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <CardTitle className="text-base">{item.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {item.description}
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
-        <div className="rounded-xl border border-border bg-secondary p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <Lock className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-            <div className="space-y-0.5">
-              <p className="text-sm font-semibold text-foreground">
-                Built with family privacy first
-              </p>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                Contact numbers are never published without explicit consent, and
-                every status change is recorded in the case timeline.
+    <section className="py-16 sm:py-20 bg-background">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="space-y-3">
+              <p className="text-xs font-medium text-primary">Capabilities</p>
+              <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-foreground">
+                Designed for clarity, trust, and speed
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                Every tool in Afalagi supports practical coordination between
+                families, volunteers, and authorities.
               </p>
             </div>
+
+            <div className="rounded-xl border border-border bg-secondary p-5 flex items-start gap-3">
+              <Lock
+                className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-foreground">
+                  Family privacy by default
+                </p>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  Contact numbers are never published without explicit consent,
+                  and every status change is recorded in the case timeline.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 rounded-xl border border-border bg-card divide-y divide-border">
+            {capabilities.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="p-5 flex items-start gap-4">
+                  <Icon
+                    className="h-4 w-4 text-muted-foreground shrink-0 mt-1"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-medium text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

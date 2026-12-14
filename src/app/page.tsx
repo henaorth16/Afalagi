@@ -35,6 +35,7 @@ async function getLandingData() {
           take: 3,
           select: {
             id: true,
+            caseNumber: true,
             fullName: true,
             caseType: true,
             status: true,
@@ -66,29 +67,41 @@ async function getLandingData() {
 
 export default async function HomePage() {
   const { stats, recentCases } = await getLandingData();
+  const leadCase = recentCases[0];
+  const featuredCase = leadCase
+    ? {
+        id: leadCase.id,
+        fullName: leadCase.fullName,
+        caseNumber: leadCase.caseNumber,
+        lastSeenPlace: leadCase.lastSeenPlace,
+        lastSeenCity: leadCase.lastSeenCity,
+        lastSeenDate: leadCase.lastSeenDate.toISOString(),
+        coverPhoto: leadCase.photos[0]?.url || leadCase.photoUrl || null,
+      }
+    : null;
 
   return (
     <div>
-      <Hero stats={stats} />
+      <Hero stats={stats} featuredCase={featuredCase} />
       <HowItWorks />
 
       {recentCases.length > 0 && (
-        <section className="py-14 bg-background border-b border-border">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                  Recent Active Cases
+        <section className="py-16 sm:py-20 bg-background border-b border-border">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-foreground">
+                  Recent active cases
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   Share verified details or submit a sighting if you recognize
-                  someone below.
+                  someone below
                 </p>
               </div>
               <Button asChild variant="outline" size="sm">
                 <Link href="/missings">
-                  View All Cases
-                  <ArrowRight className="h-4 w-4" />
+                  View all cases
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
                 </Link>
               </Button>
             </div>
@@ -106,8 +119,8 @@ export default async function HomePage() {
                     href={`/missings/${person.id}`}
                     className="group"
                   >
-                    <Card className="h-full overflow-hidden py-0 gap-0 transition-colors group-hover:border-primary-border">
-                      <div className="h-48 w-full bg-secondary flex items-center justify-center overflow-hidden">
+                    <Card className="h-full overflow-hidden py-0 gap-0 transition-colors duration-150 group-hover:border-primary/40">
+                      <div className="h-52 w-full bg-secondary flex items-center justify-center overflow-hidden border-b border-border">
                         {cover ? (
                           <img
                             src={cover}
@@ -115,26 +128,40 @@ export default async function HomePage() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <User className="h-12 w-12 text-text-muted" />
+                          <User
+                            className="h-10 w-10 text-text-muted"
+                            strokeWidth={1.5}
+                          />
                         )}
                       </div>
-                      <CardHeader className="p-4 pb-2 space-y-1.5">
-                        <div className="flex flex-wrap gap-1.5">
-                          <CaseTypeBadge caseType={person.caseType} />
-                          <CaseStatusBadge status={person.status} />
-                          {person.isVulnerable && <VulnerableBadge />}
+                      <CardHeader className="p-5 pb-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            <CaseTypeBadge caseType={person.caseType} />
+                            <CaseStatusBadge status={person.status} />
+                            {person.isVulnerable && <VulnerableBadge />}
+                          </div>
+                          <span className="text-xs font-mono text-muted-foreground tabular-nums">
+                            #{person.caseNumber.slice(-6)}
+                          </span>
                         </div>
-                        <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors">
+                        <h3 className="text-base font-medium text-foreground group-hover:text-primary transition-colors duration-150">
                           {person.fullName}
                         </h3>
                       </CardHeader>
-                      <CardContent className="px-4 pb-4 space-y-1.5 text-xs text-muted-foreground">
-                        <p className="flex items-center gap-1.5">
-                          <MapPin className="h-3.5 w-3.5 shrink-0" />
+                      <CardContent className="px-5 pb-5 space-y-2 text-xs text-muted-foreground">
+                        <p className="flex items-center gap-2">
+                          <MapPin
+                            className="h-4 w-4 shrink-0 text-text-muted"
+                            strokeWidth={1.5}
+                          />
                           <span className="truncate">{location}</span>
                         </p>
-                        <p className="flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 shrink-0" />
+                        <p className="flex items-center gap-2 tabular-nums">
+                          <Calendar
+                            className="h-4 w-4 shrink-0 text-text-muted"
+                            strokeWidth={1.5}
+                          />
                           <span>
                             Last seen{" "}
                             {new Date(person.lastSeenDate).toLocaleDateString()}

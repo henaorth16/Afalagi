@@ -49,38 +49,38 @@ export const dictionaries: Record<Locale, Dictionary> = {
     },
     hero: {
       badge: "Community Missing Persons & Family Reunification",
-      titlePrefix: "Find the missing.",
-      titleSuffix: "Reunite families safely.",
+      titlePrefix: "Find the missing",
+      titleSuffix: "Reunite families safely",
       subtitle:
-        "Afalagi helps families, volunteers, and local authorities publish verified missing-person reports, share printable QR posters, and coordinate community sightings in one trusted place.",
-      searchPlaceholder: "Search by name, city, region, or case number...",
-      searchButton: "Search Cases",
-      reportCta: "Report a Missing Person",
-      browseCta: "Browse Directory",
-      activeLabel: "Active Cases",
-      reunitedLabel: "Found & Reunited",
-      sightingsLabel: "Community Sightings",
+        "Afalagi helps families, volunteers, and local authorities publish verified missing-person reports, share printable QR posters, and coordinate community sightings in one place.",
+      searchPlaceholder: "Search name, city, region, or case number",
+      searchButton: "Search",
+      reportCta: "Report a missing person",
+      browseCta: "Browse directory",
+      activeLabel: "Active cases",
+      reunitedLabel: "Found & reunited",
+      sightingsLabel: "Sightings logged",
     },
     howItWorks: {
-      eyebrow: "How It Works",
-      title: "Three simple steps to mobilize a search",
+      eyebrow: "How it works",
+      title: "Three steps to coordinate a search",
       subtitle:
-        "Built for clarity under stress so families and communities can act quickly.",
+        "Structured for clarity under pressure so families and communities can act without delay",
       steps: [
         {
-          title: "1. Submit a Case Report",
+          title: "Submit a case report",
           description:
-            "Share photos, physical details, last-seen location, and optional public or private family contact information.",
+            "Add photos, identifying details, last-seen location, and optional public or private family contact numbers.",
         },
         {
-          title: "2. Search & Share QR Posters",
+          title: "Search and share QR posters",
           description:
-            "Anyone can search active reports by region or print a high-contrast poster with a QR code linking to live updates.",
+            "Filter active reports by region or print a high-contrast poster with a QR code pointing to live case updates.",
         },
         {
-          title: "3. Coordinate Sightings Safely",
+          title: "Verify sightings safely",
           description:
-            "Community members submit confidential sighting tips while owners and moderators verify leads and update case status.",
+            "Community members submit confidential sighting leads while case owners and moderators review and update status.",
         },
       ],
     },
@@ -101,11 +101,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
     },
     hero: {
       badge: "የጠፉ ሰዎችን መፈለጊያና ቤተሰብን ማገናኛ መድረክ",
-      titlePrefix: "የጠፉትን እናግኝ።",
-      titleSuffix: "ቤተሰብን በሰላም እናገናኝ።",
+      titlePrefix: "የጠፉትን እናግኝ",
+      titleSuffix: "ቤተሰብን በሰላም እናገናኝ",
       subtitle:
         "አፈላጊ ቤተሰቦች፣ በጎ ፈቃደኞች እና ባለስልጣናት የተረጋገጡ የጠፉ ሰዎች መረጃዎችን እንዲያጋሩ፣ QR ፖስተሮችን እንዲያትሙ እና የማህበረሰብ ጥቆማዎችን በአንድ ቦታ እንዲያስተባብሩ ያግዛል።",
-      searchPlaceholder: "በስም፣ በከተማ፣ በክልል ወይም በመዝገብ ቁጥር ይፈልጉ...",
+      searchPlaceholder: "በስም፣ ከተማ፣ ክልል ወይም መዝገብ ቁጥር ይፈልጉ",
       searchButton: "ፈልግ",
       reportCta: "የጠፋ ሰው አሳውቅ",
       browseCta: "ማውጫውን ይመልከቱ",
@@ -115,21 +115,21 @@ export const dictionaries: Record<Locale, Dictionary> = {
     },
     howItWorks: {
       eyebrow: "እንዴት ይሰራል",
-      title: "ፍለጋውን በቀላሉ ለመጀመር ሶስት ደረጃዎች",
-      subtitle: "ቤተሰቦች እና ማህበረሰቡ በፍጥነት እርምጃ እንዲወስዱ በግልጽ የተዘጋጀ።",
+      title: "ፍለጋውን ለማስተባበር ሶስት ደረጃዎች",
+      subtitle: "ቤተሰቦች እና ማህበረሰቡ በፍጥነት እርምጃ እንዲወስዱ በግልጽ የተዘጋጀ",
       steps: [
         {
-          title: "1. የጠፋ ሰው ሪፖርት ያስገቡ",
+          title: "የጠፋ ሰው ሪፖርት ያስገቡ",
           description:
             "ፎቶዎችን፣ መለያ ምልክቶችን፣ መጨረሻ የታዩበትን ቦታ እና የቤተሰብ ስልክ መረጃን ያካትቱ።",
         },
         {
-          title: "2. ይፈልጉ እና QR ፖስተር ያትሙ",
+          title: "ይፈልጉ እና QR ፖስተር ያትሙ",
           description:
             "ሪፖርቶችን በክልል ይፈልጉ ወይም ወደ ቀጥታ መረጃ የሚወስድ QR ኮድ ያለው ፖስተር ያትሙ።",
         },
         {
-          title: "3. ጥቆማዎችን በጥንቃቄ ያስተባብሩ",
+          title: "ጥቆማዎችን በጥንቃቄ ያረጋግጡ",
           description:
             "ማህበረሰቡ ሚስጥራዊ የእይታ ጥቆማዎችን ይልካል፤ ባለቤቶችና አስተባባሪዎች መረጃውን ያረጋግጣሉ።",
         },
