@@ -1,22 +1,45 @@
+import { notFound, redirect } from "next/navigation";
 import MissingPersonForm from "@/components/forms/MissingPersonForm";
 import { prisma } from "@/lib/prisma";
+import { canManageCase, getCurrentSession } from "@/lib/session";
 import { MissingPersonFormValues } from "@/lib/validation-schemas";
-import React from "react";
 
-export default async function editpage(params: { id: string }) {
-  const { id } = params;
+export default async function EditMissingPersonPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const session = await getCurrentSession();
+  if (!session?.user) {
+    redirect("/login");
+  }
+
+  const { id } = await params;
   const person = await prisma.missingPerson.findFirst({
-    where: { id },
+    where: { id, deletedAt: null },
   });
 
   if (!person) {
-    return <div>No data found</div>;
+    notFound();
   }
+
+  const allowed = await canManageCase(session.user.id, person.reporterId);
+  if (!allowed) {
+    return (
+      <div className="max-w-xl mx-auto my-12 p-6 rounded-2xl border border-border bg-card text-center space-y-2">
+        <h2 className="text-xl font-semibold">Access Denied</h2>
+        <p className="text-sm text-muted-foreground">
+          You do not have permission to edit this missing-person record.
+        </p>
+      </div>
+    );
+  }
+
   const initialData: MissingPersonFormValues = {
     id: person.id,
     fullName: person.fullName,
     gender: person.gender,
-    dob: person.dob.toISOString().split("T")[0],
+    dob: person.dob ? person.dob.toISOString().split("T")[0] : "",
     lastSeenDate: person.lastSeenDate.toISOString().split("T")[0],
     lastSeenPlace: person.lastSeenPlace,
     clothing: person.clothing ?? "",
@@ -26,9 +49,6 @@ export default async function editpage(params: { id: string }) {
     photoUrl: person.photoUrl ?? "",
   };
 
-  if (!initialData) {
-    return <div>No record found for this person.</div>;
-  }
   return (
     <div className="space-y-4">
       <MissingPersonForm initialData={initialData} />
