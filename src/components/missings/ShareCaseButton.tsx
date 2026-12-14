@@ -22,10 +22,10 @@ export default function ShareCaseButton({ title }: { title: string }) {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast.success("Case link copied to clipboard.");
+      toast.success("Case link copied");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Could not copy link.");
+      toast.error("Could not copy link");
     }
   }
 
@@ -33,13 +33,13 @@ export default function ShareCaseButton({ title }: { title: string }) {
     <Button type="button" variant="outline" size="sm" onClick={handleShare}>
       {copied ? (
         <>
-          <Check className="h-4 w-4" />
+          <Check className="h-4 w-4" strokeWidth={1.5} />
           Copied
         </>
       ) : (
         <>
-          <Share2 className="h-4 w-4" />
-          Share Case
+          <Share2 className="h-4 w-4" strokeWidth={1.5} />
+          Share case
         </>
       )}
     </Button>

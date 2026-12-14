@@ -60,29 +60,29 @@ export default async function MissingPosterPage({ params }: PageProps) {
       <div className="flex items-center justify-between gap-3 mb-6 print:hidden">
         <Button asChild variant="outline" size="sm">
           <Link href={`/missings/${person.id}`}>
-            <ArrowLeft className="h-4 w-4" />
-            Back to Case
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+            Back to case
           </Link>
         </Button>
         <PrintPosterButton />
       </div>
 
       {/* Printable Poster Sheet */}
-      <article className="bg-white text-neutral-950 rounded-2xl border border-neutral-300 overflow-hidden shadow-sm print:rounded-none print:border-0 print:shadow-none">
+      <article className="bg-white text-[#111827] rounded-2xl border border-border overflow-hidden shadow-[0_1px_2px_rgba(17,24,39,0.05)] print:rounded-none print:border-0 print:shadow-none">
         <header
           className={`px-6 py-5 text-center text-white ${
             isFoundPerson ? "bg-emerald-700" : "bg-red-700"
           }`}
         >
-          <p className="text-xs uppercase tracking-[0.25em] font-semibold opacity-90">
-            Afalagi Community Alert · Case #{person.caseNumber.slice(-8)}
+          <p className="text-xs font-medium opacity-90 font-mono tabular-nums">
+            Afalagi community alert · Case #{person.caseNumber.slice(-8)}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1">
-            {isFoundPerson ? "FOUND PERSON — SEEKING FAMILY" : "MISSING PERSON"}
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] mt-1">
+            {isFoundPerson ? "Found person — seeking family" : "Missing person"}
           </h1>
           {person.isVulnerable && (
-            <p className="text-xs font-semibold uppercase tracking-wider mt-1 bg-black/25 inline-block px-3 py-0.5 rounded-full">
-              High Priority / Vulnerable Person
+            <p className="text-xs font-medium mt-2 bg-black/25 inline-block px-3 py-1 rounded-md">
+              High priority / vulnerable person
             </p>
           )}
         </header>
@@ -97,34 +97,34 @@ export default async function MissingPosterPage({ params }: PageProps) {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <User className="h-16 w-16 text-neutral-400" />
+                <User className="h-14 w-14 text-neutral-400" strokeWidth={1.5} />
               )}
             </div>
 
             <div className="sm:col-span-3 space-y-4">
               <div>
-                <h2 className="text-3xl font-bold text-neutral-900">
+                <h2 className="text-3xl font-medium tracking-[-0.015em] text-neutral-900">
                   {person.fullName}
                 </h2>
                 {person.aliases.length > 0 && (
-                  <p className="text-sm text-neutral-600 mt-0.5">
-                    Also known as: {person.aliases.join(", ")}
+                  <p className="text-sm text-neutral-600 mt-1">
+                    Also known as {person.aliases.join(", ")}
                   </p>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-sm border-y border-neutral-200 py-3">
                 <div>
-                  <p className="text-xs uppercase text-neutral-500 font-semibold">
+                  <p className="text-xs text-neutral-500 font-medium">
                     Gender
                   </p>
                   <p className="font-medium">{person.gender}</p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase text-neutral-500 font-semibold">
+                  <p className="text-xs text-neutral-500 font-medium">
                     Age / DOB
                   </p>
-                  <p className="font-medium">
+                  <p className="font-medium tabular-nums">
                     {person.dob
                       ? new Date(person.dob).toLocaleDateString()
                       : person.estimatedAge !== null
@@ -133,9 +133,9 @@ export default async function MissingPosterPage({ params }: PageProps) {
                   </p>
                 </div>
                 <div className="col-span-2">
-                  <p className="text-xs uppercase text-neutral-500 font-semibold flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5" />
-                    Last Seen ({new Date(person.lastSeenDate).toLocaleDateString()})
+                  <p className="text-xs text-neutral-500 font-medium flex items-center gap-1 tabular-nums">
+                    <MapPin className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    Last seen ({new Date(person.lastSeenDate).toLocaleDateString()})
                   </p>
                   <p className="font-medium">{locationText}</p>
                 </div>
@@ -143,7 +143,7 @@ export default async function MissingPosterPage({ params }: PageProps) {
 
               {person.clothing && (
                 <div className="text-sm">
-                  <p className="text-xs uppercase text-neutral-500 font-semibold">
+                  <p className="text-xs text-neutral-500 font-medium">
                     Clothing
                   </p>
                   <p>{person.clothing}</p>
@@ -152,8 +152,8 @@ export default async function MissingPosterPage({ params }: PageProps) {
 
               {person.physicalMarks && (
                 <div className="text-sm">
-                  <p className="text-xs uppercase text-neutral-500 font-semibold">
-                    Distinguishing Marks
+                  <p className="text-xs text-neutral-500 font-medium">
+                    Distinguishing marks
                   </p>
                   <p>{person.physicalMarks}</p>
                 </div>
@@ -161,16 +161,16 @@ export default async function MissingPosterPage({ params }: PageProps) {
 
               {person.description && (
                 <div className="text-sm">
-                  <p className="text-xs uppercase text-neutral-500 font-semibold">
-                    Additional Notes
+                  <p className="text-xs text-neutral-500 font-medium">
+                    Additional notes
                   </p>
                   <p>{person.description}</p>
                 </div>
               )}
 
               {person.reward && (
-                <div className="rounded-lg border border-amber-400 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-900">
-                  Reward Offered: {person.reward.toString()}{" "}
+                <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-900 tabular-nums">
+                  Reward offered: {person.reward.toString()}{" "}
                   {person.rewardCurrency}
                 </div>
               )}
@@ -179,16 +179,16 @@ export default async function MissingPosterPage({ params }: PageProps) {
 
           <footer className="border-t border-neutral-200 pt-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1.5 text-sm">
-              <p className="font-bold text-neutral-900 uppercase tracking-wide text-xs">
-                Have You Seen This Person?
+              <p className="font-medium text-neutral-900 text-xs">
+                Have you seen this person?
               </p>
               {person.familyContacts.length > 0 ? (
                 person.familyContacts.map((contact) => (
                   <p
                     key={contact.id}
-                    className="flex items-center gap-2 font-semibold text-neutral-800"
+                    className="flex items-center gap-2 font-medium text-neutral-800 tabular-nums"
                   >
-                    <Phone className="h-4 w-4 text-red-700" />
+                    <Phone className="h-4 w-4 text-red-700" strokeWidth={1.5} />
                     {contact.fullName} ({contact.relationship}): {contact.phone}
                   </p>
                 ))
@@ -198,16 +198,18 @@ export default async function MissingPosterPage({ params }: PageProps) {
                   or contact local authorities.
                 </p>
               )}
-              <p className="text-xs text-neutral-500 break-all">{liveUrl}</p>
+              <p className="text-xs text-neutral-500 font-mono break-all">
+                {liveUrl}
+              </p>
             </div>
 
             <div className="flex flex-col items-center shrink-0">
               <img
                 src={qrDataUrl}
                 alt={`QR code for ${person.fullName}`}
-                className="h-28 w-28 border border-neutral-300 rounded-md p-1 bg-white"
+                className="h-28 w-28 border border-neutral-300 rounded-lg p-1 bg-white"
               />
-              <span className="text-[11px] text-neutral-500 mt-1">
+              <span className="text-xs text-neutral-500 mt-1">
                 Scan for live updates
               </span>
             </div>

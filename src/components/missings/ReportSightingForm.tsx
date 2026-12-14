@@ -60,14 +60,14 @@ export default function ReportSightingForm({
       form.setValue("photoUrl", uploaded.url, { shouldDirty: true });
       setUploadedName(uploaded.filename);
       setUploadProgress(null);
-      toast.success("Evidence file uploaded.");
+      toast.success("Evidence file uploaded");
     },
     onError: (error) => {
       setUploadProgress(null);
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to upload evidence file."
+          : "Failed to upload evidence file"
       );
     },
   });
@@ -95,7 +95,7 @@ export default function ReportSightingForm({
         }
       }
       toast.error(
-        error instanceof Error ? error.message : "Failed to submit sighting."
+        error instanceof Error ? error.message : "Failed to submit sighting"
       );
     },
   });
@@ -111,8 +111,8 @@ export default function ReportSightingForm({
     <Card id="report-sighting">
       <CardHeader>
         <CardTitle className="text-base flex items-center gap-2">
-          <Eye className="h-4 w-4 text-primary" />
-          Report a Sighting for {personName}
+          <Eye className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+          Report a sighting for {personName}
         </CardTitle>
         <p className="text-xs text-muted-foreground">
           You can submit anonymously or leave a contact number. Your contact
@@ -131,10 +131,10 @@ export default function ReportSightingForm({
                 name="location"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Exact Sighting Location</FormLabel>
+                    <FormLabel>Exact sighting location</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="e.g. Piassa bus station"
+                        placeholder="Piassa bus station"
                         {...field}
                       />
                     </FormControl>
@@ -148,7 +148,7 @@ export default function ReportSightingForm({
                 name="seenAt"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Date / Time Seen</FormLabel>
+                    <FormLabel>Date seen</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -166,7 +166,7 @@ export default function ReportSightingForm({
                   <FormItem>
                     <FormLabel>Region (optional)</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. Addis Ababa" {...field} />
+                      <Input placeholder="Addis Ababa" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -178,9 +178,9 @@ export default function ReportSightingForm({
                 name="city"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>City / Town (optional)</FormLabel>
+                    <FormLabel>City / town (optional)</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. Arada" {...field} />
+                      <Input placeholder="Arada" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -193,10 +193,10 @@ export default function ReportSightingForm({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>What did you see?</FormLabel>
+                  <FormLabel>What did you see</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Clothing, direction headed, people nearby, or condition..."
+                      placeholder="Clothing, direction headed, people nearby, or condition"
                       {...field}
                     />
                   </FormControl>
@@ -206,19 +206,22 @@ export default function ReportSightingForm({
             />
 
             {/* Optional Evidence Upload */}
-            <div className="rounded-lg border border-dashed border-border p-3 bg-secondary space-y-2">
+            <div className="rounded-lg border border-dashed border-border p-4 bg-secondary space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Paperclip className="h-4 w-4 text-primary shrink-0" />
+                  <Paperclip
+                    className="h-4 w-4 text-text-muted shrink-0"
+                    strokeWidth={1.5}
+                  />
                   <span>
-                    Optional photo or evidence file (Image, PDF, Audio, Video —
+                    Optional photo or evidence file (Image, PDF, Audio, Video,
                     max 10 MB)
                   </span>
                 </div>
-                <label className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium cursor-pointer hover:bg-secondary">
-                  <Upload className="h-3.5 w-3.5" />
+                <label className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-white px-3 h-9 text-xs font-medium cursor-pointer hover:bg-muted transition-colors duration-150">
+                  <Upload className="h-4 w-4" strokeWidth={1.5} />
                   <span>
-                    {uploadMutation.isPending ? "Uploading..." : "Attach File"}
+                    {uploadMutation.isPending ? "Uploading" : "Attach file"}
                   </span>
                   <input
                     type="file"
@@ -231,16 +234,16 @@ export default function ReportSightingForm({
               </div>
 
               {uploadProgress !== null && (
-                <div className="w-full h-1.5 rounded-full bg-border overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-border overflow-hidden">
                   <div
-                    className="h-full bg-primary transition-all"
+                    className="h-full bg-primary transition-[width] duration-200"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
               )}
 
               {evidenceUrl && (
-                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-white px-3 py-1.5 text-xs">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-white px-3 py-2 text-xs">
                   <a
                     href={evidenceUrl}
                     target="_blank"
@@ -259,7 +262,7 @@ export default function ReportSightingForm({
                       setUploadedName(null);
                     }}
                   >
-                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    <Trash2 className="h-4 w-4 text-destructive" strokeWidth={1.5} />
                   </Button>
                 </div>
               )}
@@ -271,7 +274,7 @@ export default function ReportSightingForm({
                 name="reporterName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Your Name (optional)</FormLabel>
+                    <FormLabel>Your name (optional)</FormLabel>
                     <FormControl>
                       <Input placeholder="Optional" {...field} />
                     </FormControl>
@@ -285,9 +288,9 @@ export default function ReportSightingForm({
                 name="reporterPhone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Your Phone (optional, private)</FormLabel>
+                    <FormLabel>Your phone (optional, private)</FormLabel>
                     <FormControl>
-                      <Input placeholder="+251 9..." {...field} />
+                      <Input placeholder="+251 9" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -300,7 +303,7 @@ export default function ReportSightingForm({
               disabled={mutation.isPending || uploadMutation.isPending}
               className="w-full sm:w-auto"
             >
-              {mutation.isPending ? "Submitting Tip..." : "Submit Sighting"}
+              {mutation.isPending ? "Submitting" : "Submit sighting"}
             </Button>
           </form>
         </Form>

@@ -130,34 +130,34 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
     .join(", ");
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button asChild variant="ghost" size="sm">
           <Link href="/missings">
-            <ArrowLeft className="h-4 w-4" />
-            Back to Directory
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+            Back to directory
           </Link>
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild size="sm">
             <a href="#report-sighting">
-              <Eye className="h-4 w-4" />
-              Report a Sighting
+              <Eye className="h-4 w-4" strokeWidth={1.5} />
+              Report a sighting
             </a>
           </Button>
           <Button asChild size="sm" variant="outline">
             <Link href={`/missings/${person.id}/poster`}>
-              <Printer className="h-4 w-4" />
-              Print Poster
+              <Printer className="h-4 w-4" strokeWidth={1.5} />
+              Print poster
             </Link>
           </Button>
           <ShareCaseButton title={`${person.fullName} — Afalagi`} />
           {canEdit && (
             <Button asChild size="sm" variant="secondary">
               <Link href={`/missings/edit/${person.id}`}>
-                <Edit className="h-4 w-4" />
-                Edit Case
+                <Edit className="h-4 w-4" strokeWidth={1.5} />
+                Edit case
               </Link>
             </Button>
           )}
@@ -167,7 +167,7 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
       {/* Main Header + Photos */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1 space-y-3">
-          <div className="aspect-[4/5] rounded-xl border border-border bg-muted overflow-hidden flex items-center justify-center">
+          <div className="aspect-[4/5] rounded-xl border border-border bg-secondary overflow-hidden flex items-center justify-center">
             {gallery[0]?.url ? (
               <img
                 src={gallery[0].url}
@@ -175,7 +175,10 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <User className="h-20 w-20 text-muted-foreground/40" />
+              <User
+                className="h-14 w-14 text-text-muted"
+                strokeWidth={1.5}
+              />
             )}
           </div>
 
@@ -184,7 +187,7 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
               {gallery.slice(1).map((photo) => (
                 <div
                   key={photo.id}
-                  className="aspect-square rounded-lg border border-border overflow-hidden bg-muted"
+                  className="aspect-square rounded-lg border border-border overflow-hidden bg-secondary"
                 >
                   <img
                     src={photo.url}
@@ -197,24 +200,24 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
           )}
         </div>
 
-        <div className="lg:col-span-2 space-y-5">
+        <div className="lg:col-span-2 space-y-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <CaseTypeBadge caseType={person.caseType} />
               <CaseStatusBadge status={person.status} />
               {person.isVulnerable && <VulnerableBadge />}
               {person.isVerified && <VerifiedBadge />}
-              <span className="text-xs text-muted-foreground font-mono">
+              <span className="text-xs text-muted-foreground font-mono tabular-nums">
                 Case #{person.caseNumber}
               </span>
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight">
+            <h1 className="text-3xl font-medium tracking-[-0.02em] text-foreground">
               {person.fullName}
             </h1>
             {person.aliases.length > 0 && (
               <p className="text-sm text-muted-foreground">
-                Also known as: {person.aliases.join(", ")}
+                Also known as {person.aliases.join(", ")}
               </p>
             )}
           </div>
@@ -222,7 +225,7 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">
-                Last Seen & Identifying Details
+                Last seen and identifying details
               </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -232,9 +235,9 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">
-                  Date of Birth / Age
+                  Date of birth / age
                 </p>
-                <p className="font-medium">
+                <p className="font-medium tabular-nums">
                   {person.dob
                     ? new Date(person.dob).toLocaleDateString()
                     : person.estimatedAge !== null
@@ -243,18 +246,18 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5" />
-                  Last Seen Date
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <Calendar className="h-4 w-4 text-text-muted" strokeWidth={1.5} />
+                  Last seen date
                 </p>
-                <p className="font-medium">
+                <p className="font-medium tabular-nums">
                   {new Date(person.lastSeenDate).toLocaleDateString()}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5" />
-                  Last Seen Location
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4 text-text-muted" strokeWidth={1.5} />
+                  Last seen location
                 </p>
                 <p className="font-medium">{fullLocation}</p>
               </div>
@@ -267,7 +270,7 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
               {person.physicalMarks && (
                 <div className="space-y-1 sm:col-span-2">
                   <p className="text-xs text-muted-foreground">
-                    Physical Marks
+                    Physical marks
                   </p>
                   <p>{person.physicalMarks}</p>
                 </div>
@@ -275,7 +278,7 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
               {person.description && (
                 <div className="space-y-1 sm:col-span-2">
                   <p className="text-xs text-muted-foreground">
-                    Circumstances & Notes
+                    Circumstances and notes
                   </p>
                   <p className="whitespace-pre-line">{person.description}</p>
                 </div>
@@ -286,9 +289,9 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
           {person.reward && (
             <div className="rounded-xl border border-primary-border bg-primary-light px-4 py-3 flex items-center justify-between">
               <span className="text-sm font-medium text-foreground">
-                Offered Reward for Verified Information
+                Offered reward for verified information
               </span>
-              <span className="text-lg font-bold text-primary">
+              <span className="text-lg font-medium text-[#9a3412] tabular-nums">
                 {person.reward.toString()} {person.rewardCurrency}
               </span>
             </div>
@@ -298,8 +301,8 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <Phone className="h-4 w-4 text-primary" />
-                Family & Contact Information
+                <Phone className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+                Family and contact information
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
@@ -317,14 +320,14 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <Button asChild size="sm" variant="outline">
-                        <a href={`tel:${contact.phone}`}>
-                          <Phone className="h-3.5 w-3.5" />
+                        <a href={`tel:${contact.phone}`} className="tabular-nums">
+                          <Phone className="h-4 w-4" strokeWidth={1.5} />
                           {contact.phone}
                         </a>
                       </Button>
                       {contact.altPhone && (
                         <Button asChild size="sm" variant="ghost">
-                          <a href={`tel:${contact.altPhone}`}>
+                          <a href={`tel:${contact.altPhone}`} className="tabular-nums">
                             {contact.altPhone}
                           </a>
                         </Button>
@@ -334,11 +337,14 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
                 ))
               ) : (
                 <div className="flex items-start gap-2 text-muted-foreground">
-                  <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
+                  <ShieldAlert
+                    className="h-4 w-4 shrink-0 mt-0.5 text-text-muted"
+                    strokeWidth={1.5}
+                  />
                   <p>
                     Family contact details are kept private for this case. If
-                    you have verified information, please coordinate through
-                    local authorities or community moderators.
+                    you have verified information, coordinate through local
+                    authorities or community moderators.
                   </p>
                 </div>
               )}
@@ -351,9 +357,9 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Eye className="h-4 w-4 text-primary" />
-              Verified Sightings ({person.sightings.length})
+            <CardTitle className="text-base flex items-center gap-2 tabular-nums">
+              <Eye className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+              Verified sightings ({person.sightings.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
@@ -365,7 +371,7 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium">{sighting.location}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-muted-foreground tabular-nums">
                       {new Date(sighting.seenAt).toLocaleDateString()}
                     </span>
                   </div>
@@ -386,7 +392,7 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
               ))
             ) : (
               <p className="text-muted-foreground">
-                No verified sightings logged yet.
+                No verified sightings logged yet
               </p>
             )}
           </CardContent>
@@ -394,14 +400,14 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Case Activity Timeline</CardTitle>
+            <CardTitle className="text-base">Case activity timeline</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             {person.updates.length > 0 ? (
               person.updates.map((update) => (
                 <div
                   key={update.id}
-                  className="flex items-start justify-between gap-3 border-b border-border pb-2 last:border-b-0 last:pb-0"
+                  className="flex items-start justify-between gap-3 border-b border-border pb-3 last:border-b-0 last:pb-0"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
@@ -411,13 +417,13 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
                       <p className="text-muted-foreground">{update.note}</p>
                     )}
                   </div>
-                  <span className="text-xs text-muted-foreground shrink-0">
+                  <span className="text-xs text-muted-foreground shrink-0 tabular-nums">
                     {new Date(update.createdAt).toLocaleDateString()}
                   </span>
                 </div>
               ))
             ) : (
-              <p className="text-muted-foreground">No updates recorded yet.</p>
+              <p className="text-muted-foreground">No updates recorded yet</p>
             )}
           </CardContent>
         </Card>

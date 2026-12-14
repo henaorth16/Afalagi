@@ -100,15 +100,19 @@ export default function MissingDirectory() {
       {/* Search & Filters */}
       <form
         onSubmit={handleSearchSubmit}
-        className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4"
+        className="rounded-xl border border-border bg-card p-5 space-y-4"
       >
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search
+              className="h-4 w-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
             <Input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search by name, alias, place, or case number..."
+              placeholder="Search name, alias, place, or case number"
               className="pl-9"
             />
           </div>
@@ -119,7 +123,7 @@ export default function MissingDirectory() {
             onClick={handleReset}
             aria-label="Reset filters"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
             Reset
           </Button>
         </div>
@@ -133,12 +137,12 @@ export default function MissingDirectory() {
             }}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Report Type" />
+              <SelectValue placeholder="Report type" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">All Report Types</SelectItem>
-              <SelectItem value="MISSING">Missing Persons</SelectItem>
-              <SelectItem value="FOUND_PERSON">Found Persons</SelectItem>
+              <SelectItem value="ALL">All report types</SelectItem>
+              <SelectItem value="MISSING">Missing persons</SelectItem>
+              <SelectItem value="FOUND_PERSON">Found persons</SelectItem>
             </SelectContent>
           </Select>
 
@@ -153,7 +157,7 @@ export default function MissingDirectory() {
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">All Public Statuses</SelectItem>
+              <SelectItem value="ALL">All public statuses</SelectItem>
               <SelectItem value="ACTIVE">Active</SelectItem>
               <SelectItem value="FOUND">Found</SelectItem>
               <SelectItem value="REUNITED">Reunited</SelectItem>
@@ -167,7 +171,8 @@ export default function MissingDirectory() {
               setRegion(e.target.value);
               setPage(1);
             }}
-            placeholder="Filter by region..."
+            placeholder="Region"
+            aria-label="Filter by region"
           />
 
           <Input
@@ -176,60 +181,63 @@ export default function MissingDirectory() {
               setCity(e.target.value);
               setPage(1);
             }}
-            placeholder="Filter by city..."
+            placeholder="City"
+            aria-label="Filter by city"
           />
         </div>
       </form>
 
       {/* Results meta */}
       {pagination && (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
           <span>
             Showing {records.length} of {pagination.total} case
             {pagination.total === 1 ? "" : "s"}
           </span>
-          {isFetching && <span>Refreshing...</span>}
+          {isFetching && <span>Updating</span>}
         </div>
       )}
 
       {/* Loading State */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-80 rounded-xl border border-border bg-card animate-pulse"
+              className="h-80 rounded-xl border border-border bg-secondary"
             />
           ))}
         </div>
       ) : isError ? (
-        <div className="rounded-xl border border-destructive/40 bg-card p-8 text-center space-y-3">
+        <div className="rounded-xl border border-destructive/30 bg-card p-8 text-center space-y-3">
           <p className="text-sm text-destructive">
             {error instanceof Error
               ? error.message
-              : "Failed to load cases."}
+              : "Failed to load cases"}
           </p>
           <Button type="button" variant="outline" onClick={() => refetch()}>
-            Try Again
+            Try again
           </Button>
         </div>
       ) : records.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-10 text-center space-y-3">
-          <p className="text-base font-medium">No matching cases found</p>
-          <p className="text-sm text-muted-foreground">
-            Try clearing your filters or submit a new case report.
+          <p className="text-base font-medium text-foreground">
+            No matching cases found
           </p>
-          <div className="flex justify-center gap-2 pt-2">
+          <p className="text-sm text-muted-foreground">
+            Clear your filters or submit a new case report
+          </p>
+          <div className="flex justify-center gap-3 pt-2">
             <Button type="button" variant="outline" onClick={handleReset}>
-              Clear Filters
+              Clear filters
             </Button>
             <Button asChild>
-              <Link href="/missings/new">Report a Case</Link>
+              <Link href="/missings/new">Report a case</Link>
             </Button>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {records.map((person) => {
             const coverPhoto = person.photos[0]?.url || person.photoUrl;
             const ageLabel = getAgeDisplay(person);
@@ -247,7 +255,7 @@ export default function MissingDirectory() {
                 className="overflow-hidden flex flex-col justify-between py-0 gap-0"
               >
                 <div>
-                  <div className="relative h-52 w-full bg-muted flex items-center justify-center overflow-hidden">
+                  <div className="h-52 w-full bg-secondary border-b border-border flex items-center justify-center overflow-hidden">
                     {coverPhoto ? (
                       <img
                         src={coverPhoto}
@@ -255,46 +263,59 @@ export default function MissingDirectory() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <User className="h-14 w-14 text-muted-foreground/50" />
+                      <User
+                        className="h-12 w-12 text-text-muted"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
                     )}
-                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                      <CaseStatusBadge status={person.status} />
-                      {person.isVulnerable && <VulnerableBadge />}
-                      {person.isVerified && <VerifiedBadge />}
-                    </div>
                   </div>
 
-                  <CardHeader className="p-4 pb-2 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <CaseTypeBadge caseType={person.caseType} />
-                      <span className="text-xs text-muted-foreground font-mono">
+                  <CardHeader className="p-5 pb-3 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        <CaseStatusBadge status={person.status} />
+                        <CaseTypeBadge caseType={person.caseType} />
+                        {person.isVulnerable && <VulnerableBadge />}
+                        {person.isVerified && <VerifiedBadge />}
+                      </div>
+                      <span className="text-xs text-muted-foreground font-mono tabular-nums shrink-0">
                         #{person.caseNumber.slice(-6)}
                       </span>
                     </div>
-                    <h3 className="text-lg font-semibold leading-snug">
+                    <h2 className="text-base font-medium leading-snug text-foreground">
                       {person.fullName}
-                    </h3>
+                    </h2>
                     {person.aliases.length > 0 && (
                       <p className="text-xs text-muted-foreground">
-                        Also known as: {person.aliases.join(", ")}
+                        Also known as {person.aliases.join(", ")}
                       </p>
                     )}
                   </CardHeader>
 
-                  <CardContent className="px-4 pb-4 space-y-2 text-sm text-muted-foreground">
+                  <CardContent className="px-5 pb-5 space-y-2 text-xs text-muted-foreground">
                     <div className="flex items-center gap-2">
-                      <User className="h-4 w-4 shrink-0" />
-                      <span>
+                      <User
+                        className="h-4 w-4 shrink-0 text-text-muted"
+                        strokeWidth={1.5}
+                      />
+                      <span className="tabular-nums">
                         {person.gender}
                         {ageLabel ? ` · ${ageLabel}` : ""}
                       </span>
                     </div>
                     <div className="flex items-start gap-2">
-                      <MapPin className="h-4 w-4 shrink-0 mt-0.5" />
+                      <MapPin
+                        className="h-4 w-4 shrink-0 mt-0.5 text-text-muted"
+                        strokeWidth={1.5}
+                      />
                       <span className="line-clamp-2">{locationText}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 shrink-0" />
+                    <div className="flex items-center gap-2 tabular-nums">
+                      <Calendar
+                        className="h-4 w-4 shrink-0 text-text-muted"
+                        strokeWidth={1.5}
+                      />
                       <span>
                         Last seen{" "}
                         {new Date(person.lastSeenDate).toLocaleDateString()}
@@ -303,14 +324,14 @@ export default function MissingDirectory() {
                   </CardContent>
                 </div>
 
-                <CardFooter className="px-4 py-3 border-t border-border flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Eye className="h-3.5 w-3.5" />
+                <CardFooter className="px-5 py-3 border-t border-border flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground flex items-center gap-1.5 tabular-nums">
+                    <Eye className="h-4 w-4 text-text-muted" strokeWidth={1.5} />
                     {person._count.sightings} sighting
                     {person._count.sightings === 1 ? "" : "s"}
                   </span>
-                  <Button asChild size="sm">
-                    <Link href={`/missings/${person.id}`}>View Details</Link>
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/missings/${person.id}`}>View case</Link>
                   </Button>
                 </CardFooter>
               </Card>
@@ -329,10 +350,10 @@ export default function MissingDirectory() {
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
             Previous
           </Button>
-          <span className="text-sm text-muted-foreground">
+          <span className="text-xs text-muted-foreground tabular-nums">
             Page {pagination.page} of {pagination.totalPages}
           </span>
           <Button
@@ -345,7 +366,7 @@ export default function MissingDirectory() {
             }
           >
             Next
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
           </Button>
         </div>
       )}
