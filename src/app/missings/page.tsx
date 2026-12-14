@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
@@ -31,7 +32,13 @@ export default function MissingsDirectoryPage() {
         </Button>
       </div>
 
-      <MissingDirectory />
+      <Suspense
+        fallback={
+          <div className="h-96 rounded-xl border border-border bg-card animate-pulse" />
+        }
+      >
+        <MissingDirectory />
+      </Suspense>
     </div>
   );
 }

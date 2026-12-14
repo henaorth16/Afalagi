@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   Calendar,
@@ -49,8 +50,10 @@ function getAgeDisplay(item: MissingPersonListItem): string | null {
 }
 
 export default function MissingDirectory() {
-  const [searchInput, setSearchInput] = useState("");
-  const [q, setQ] = useState("");
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") ?? "";
+  const [searchInput, setSearchInput] = useState(initialQuery);
+  const [q, setQ] = useState(initialQuery);
   const [caseType, setCaseType] = useState<string>("ALL");
   const [status, setStatus] = useState<string>("ALL");
   const [region, setRegion] = useState("");

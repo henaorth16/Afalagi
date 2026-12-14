@@ -8,6 +8,7 @@ import {
   Eye,
   MapPin,
   Phone,
+  Printer,
   ShieldAlert,
   User,
 } from "lucide-react";
@@ -138,12 +139,18 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
           </Link>
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button asChild size="sm">
             <a href="#report-sighting">
               <Eye className="h-4 w-4" />
               Report a Sighting
             </a>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/missings/${person.id}/poster`}>
+              <Printer className="h-4 w-4" />
+              Print Poster
+            </Link>
           </Button>
           <ShareCaseButton title={`${person.fullName} — Afalagi`} />
           {canEdit && (
@@ -277,8 +284,8 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
           </Card>
 
           {person.reward && (
-            <div className="rounded-xl border border-primary/40 bg-primary/10 px-4 py-3 flex items-center justify-between">
-              <span className="text-sm font-medium">
+            <div className="rounded-xl border border-primary-border bg-primary-light px-4 py-3 flex items-center justify-between">
+              <span className="text-sm font-medium text-foreground">
                 Offered Reward for Verified Information
               </span>
               <span className="text-lg font-bold text-primary">
