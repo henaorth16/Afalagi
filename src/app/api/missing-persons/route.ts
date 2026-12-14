@@ -1,40 +1,170 @@
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { getCurrentSession } from "@/lib/session";
+import {
+  mapMissingPersonWriteData,
+  missingPersonApiSchema,
+  missingPersonQuerySchema,
+} from "@/lib/validation-schemas";
+
+export async function GET(req: NextRequest) {
+  const rawParams = Object.fromEntries(req.nextUrl.searchParams.entries());
+  const parsed = missingPersonQuerySchema.safeParse(rawParams);
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "Invalid query parameters",
+        details: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  const { q, status, caseType, gender, region, city, page, limit } = parsed.data;
+  const skip = (page - 1) * limit;
+
+  const where: Prisma.MissingPersonWhereInput = {
+    deletedAt: null,
+    status: status ?? { notIn: ["ARCHIVED", "PENDING_REVIEW"] },
+    ...(caseType ? { caseType } : {}),
+    ...(gender ? { gender } : {}),
+    ...(region
+      ? { lastSeenRegion: { contains: region, mode: "insensitive" } }
+      : {}),
+    ...(city
+      ? { lastSeenCity: { contains: city, mode: "insensitive" } }
+      : {}),
+    ...(q
+      ? {
+          OR: [
+            { fullName: { contains: q, mode: "insensitive" } },
+            { lastSeenPlace: { contains: q, mode: "insensitive" } },
+            { lastSeenCity: { contains: q, mode: "insensitive" } },
+            { lastSeenRegion: { contains: q, mode: "insensitive" } },
+            { caseNumber: { contains: q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+
+  try {
+    const [records, total] = await Promise.all([
+      prisma.missingPerson.findMany({
+        where,
+        orderBy: [{ isVulnerable: "desc" }, { createdAt: "desc" }],
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          caseNumber: true,
+          caseType: true,
+          status: true,
+          isVerified: true,
+          isVulnerable: true,
+          fullName: true,
+          gender: true,
+          dob: true,
+          estimatedAge: true,
+          lastSeenDate: true,
+          lastSeenPlace: true,
+          lastSeenCity: true,
+          lastSeenRegion: true,
+          photoUrl: true,
+          reward: true,
+          rewardCurrency: true,
+          createdAt: true,
+          photos: {
+            where: { isPrimary: true },
+            take: 1,
+            select: { id: true, url: true, caption: true },
+          },
+          _count: {
+            select: { sightings: true },
+          },
+        },
+      }),
+      prisma.missingPerson.count({ where }),
+    ]);
+
+    return NextResponse.json(
+      {
+        data: records,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Error listing missing person records:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch missing person records" },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(req: NextRequest) {
-
-  const session = await auth.api.getSession({
-    headers: await headers()
-  })
-  if(session == null) {
+  const session = await getCurrentSession();
+  if (!session?.user?.id) {
     return NextResponse.json(
-    { error: "you are not logged in" },
-      { status: 403 })
+      { error: "Authentication required" },
+      { status: 401 }
+    );
   }
-  try {
-    const data = await req.json();
 
-    const createdRecord = await prisma.missingPerson.create({
-      data: {
-        fullName: data.fullName as string,
-        gender: data.gender,
-        dob: new Date(data.dob),
-        lastSeenDate: new Date(data.lastSeenDate),
-        lastSeenPlace: data.lastSeenPlace,
-        clothing: data.clothing || null,
-        physicalMarks: data.physicalMarks || null,
-        description: data.description || null,
-        reward: data.reward ? parseFloat(data.reward) : null,
-        status: data.status || "ACTIVE",
-        photoUrl: data.photoUrl || null,
-        reporterId: session?.user.id,
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON request body" },
+      { status: 400 }
+    );
+  }
+
+  const parsed = missingPersonApiSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "Validation failed",
+        details: parsed.error.flatten().fieldErrors,
       },
+      { status: 400 }
+    );
+  }
+
+  const writeData = mapMissingPersonWriteData(parsed.data);
+
+  try {
+    const createdRecord = await prisma.$transaction(async (tx) => {
+      const person = await tx.missingPerson.create({
+        data: {
+          ...writeData,
+          reporterId: session.user.id,
+        },
+      });
+
+      await tx.caseUpdate.create({
+        data: {
+          missingPersonId: person.id,
+          actorId: session.user.id,
+          previousStatus: null,
+          newStatus: person.status,
+          note: "Case created",
+        },
+      });
+
+      return person;
     });
 
     return NextResponse.json(createdRecord, { status: 201 });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error creating record:", error);
     return NextResponse.json(
       { error: "Failed to create missing person record" },
