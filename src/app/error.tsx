@@ -18,14 +18,19 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="max-w-lg mx-auto my-16 p-6 rounded-2xl border border-border bg-card text-center space-y-4">
-      <h2 className="text-xl font-semibold">Something went wrong</h2>
-      <p className="text-sm text-muted-foreground">
-        An unexpected error occurred while loading this page. Please try again.
-      </p>
-      <Button type="button" onClick={reset}>
-        Try Again
-      </Button>
+    <div className="max-w-lg mx-auto my-16 px-4">
+      <div className="p-6 rounded-xl border border-border bg-card text-center space-y-4">
+        <h1 className="text-xl font-medium text-foreground">
+          Unable to load this page
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          An unexpected error occurred while loading this view. Please try
+          again.
+        </p>
+        <Button type="button" onClick={reset}>
+          Try again
+        </Button>
+      </div>
     </div>
   );
 }

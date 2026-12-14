@@ -18,16 +18,17 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="min-h-screen flex items-center justify-center bg-white text-gray-900 p-6">
-        <div className="max-w-md w-full rounded-xl border border-gray-200 bg-white p-6 text-center space-y-4">
-          <h2 className="text-xl font-semibold">Application Error</h2>
-          <p className="text-sm text-gray-600">
-            We hit an unexpected issue. Please refresh or retry.
+      <body className="min-h-screen flex items-center justify-center bg-white text-[#111827] p-6">
+        <div className="max-w-md w-full rounded-xl border border-[#e5e7eb] bg-white p-6 text-center space-y-4">
+          <h1 className="text-xl font-medium">Application error</h1>
+          <p className="text-sm text-[#52525b]">
+            An unexpected issue interrupted this request. Reload the page to
+            continue.
           </p>
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center justify-center rounded-lg bg-orange-500 hover:bg-orange-600 text-white px-4 h-10 text-sm font-medium cursor-pointer"
+            className="inline-flex items-center justify-center rounded-lg bg-[#f97316] hover:bg-[#ea580c] text-white px-4 h-10 text-sm font-medium cursor-pointer transition-colors"
           >
             Reload
           </button>
