@@ -1,5 +1,3 @@
-import { Toaster } from "@/components/ui/sonner";
-
 export default function layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative min-h-screen h-full w-full grid items-center justify-center px-4">
@@ -16,7 +14,6 @@ export default function layout({ children }: { children: React.ReactNode }) {
         <img src="https://images.unsplash.com/photo-1497514440240-3b870f7341f0?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWlzc2luZyUyMHBlcnNvbnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500" className="mix-blend-multiply" alt="wanted image 1" />
       </div>
       {children}
-       <Toaster position="top-center"/>
     </div>
   );
 }

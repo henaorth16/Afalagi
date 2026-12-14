@@ -25,9 +25,15 @@ import {
   missingPersonSchema,
   MissingPersonFormValues,
 } from "@/lib/validation-schemas";
-import { use, useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import {
+  createMissingPerson,
+  updateMissingPerson,
+} from "@/lib/api/missing-persons";
+import { ApiError } from "@/lib/axios";
+import { missingPersonKeys } from "@/lib/query-keys";
 
 interface MissingPersonFormProps {
   initialData?: MissingPersonFormValues | null;
@@ -36,10 +42,9 @@ interface MissingPersonFormProps {
 export default function MissingPersonForm({
   initialData,
 }: MissingPersonFormProps) {
-  const [loading, setLoading] = useState(false);
-  const isEditMode: boolean = !!initialData; // ensure the data type is boolean
-
+  const isEditMode = Boolean(initialData?.id);
   const router = useRouter();
+  const queryClient = useQueryClient();
 
 
   const form = useForm<MissingPersonFormValues>({
@@ -59,30 +64,39 @@ export default function MissingPersonForm({
     },
   });
 
-  async function onSubmit(values: MissingPersonFormValues) {
-    setLoading(true);
-    try {
-      const res = await fetch(
-        isEditMode
-          ? `/api/missing-persons/${initialData?.id}` // update endpoint
-          : "/api/missing-persons",
-        {
-          method: isEditMode ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
-        }
-      );
-
-      if (!res.ok) throw new Error("Failed to submit data");
-      
+  const mutation = useMutation({
+    mutationFn: (values: MissingPersonFormValues) => {
+      if (isEditMode && initialData?.id) {
+        return updateMissingPerson(initialData.id, values);
+      }
+      return createMissingPerson(values);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: missingPersonKeys.all });
       toast.success(
-        isEditMode ? "updated successfully!" : "submitted successfully!"
+        isEditMode ? "Updated successfully!" : "Submitted successfully!"
       );
-    } catch (err) {
-      toast.error("Failed to submit. Try again.");
-    } finally {
-      setLoading(false);
-    }
+      router.push("/dashboard");
+      router.refresh();
+    },
+    onError: (error) => {
+      if (error instanceof ApiError && error.details) {
+        for (const [field, messages] of Object.entries(error.details)) {
+          if (messages?.[0]) {
+            form.setError(field as keyof MissingPersonFormValues, {
+              message: messages[0],
+            });
+          }
+        }
+      }
+      toast.error(
+        error instanceof Error ? error.message : "Failed to submit. Try again."
+      );
+    },
+  });
+
+  function onSubmit(values: MissingPersonFormValues) {
+    mutation.mutate(values);
   }
 
   return (
@@ -126,6 +140,8 @@ export default function MissingPersonForm({
                   <SelectContent>
                     <SelectItem value="MALE">Male</SelectItem>
                     <SelectItem value="FEMALE">Female</SelectItem>
+                    <SelectItem value="OTHER">Other</SelectItem>
+                    <SelectItem value="UNKNOWN">Unknown</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -252,8 +268,8 @@ export default function MissingPersonForm({
             )}
           />
 
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading
+          <Button type="submit" className="w-full" disabled={mutation.isPending}>
+            {mutation.isPending
               ? isEditMode
                 ? "Updating..."
                 : "Submitting..."
