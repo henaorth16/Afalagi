@@ -1,9 +1,55 @@
 import Link from "next/link";
-import { getCurrentSession } from "@/lib/session";
+import { redirect } from "next/navigation";
+import { PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import DashboardClient from "@/components/dashboard/DashboardClient";
+import { prisma } from "@/lib/prisma";
+import { getCurrentSession } from "@/lib/session";
 
 export default async function DashboardPage() {
   const session = await getCurrentSession();
+  if (!session?.user?.id) {
+    redirect("/login");
+  }
+
+  const [families, sightings] = await Promise.all([
+    prisma.family.findMany({
+      where: { createdById: session.user.id },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        familyName: true,
+        originRegion: true,
+        originCity: true,
+        _count: {
+          select: { members: true },
+        },
+      },
+    }),
+    prisma.sighting.findMany({
+      where: {
+        missingPerson: {
+          reporterId: session.user.id,
+          deletedAt: null,
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 10,
+      select: {
+        id: true,
+        missingPersonId: true,
+        location: true,
+        seenAt: true,
+        status: true,
+        description: true,
+        reporterName: true,
+        reporterPhone: true,
+        missingPerson: {
+          select: { fullName: true },
+        },
+      },
+    }),
+  ]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
@@ -11,20 +57,37 @@ export default async function DashboardPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Signed in as {session?.user?.name || session?.user?.email}
+            Signed in as {session.user.name || session.user.email}
           </p>
         </div>
         <Button asChild>
-          <Link href="/missings/new">Report Missing Person</Link>
+          <Link href="/missings/new">
+            <PlusCircle className="h-4 w-4" />
+            Report Missing Person
+          </Link>
         </Button>
       </div>
 
-      <div className="rounded-xl border border-border p-6 bg-card">
-        <p className="text-sm text-muted-foreground">
-          Your reported cases, family groups, and recent sightings will appear
-          here as Phase 2 workflows are built out.
-        </p>
-      </div>
+      <DashboardClient
+        families={families.map((f) => ({
+          id: f.id,
+          familyName: f.familyName,
+          originRegion: f.originRegion,
+          originCity: f.originCity,
+          memberCount: f._count.members,
+        }))}
+        recentSightings={sightings.map((s) => ({
+          id: s.id,
+          missingPersonId: s.missingPersonId,
+          personName: s.missingPerson.fullName,
+          location: s.location,
+          seenAt: s.seenAt.toISOString(),
+          status: s.status,
+          description: s.description,
+          reporterName: s.reporterName,
+          reporterPhone: s.reporterPhone,
+        }))}
+      />
     </div>
   );
 }

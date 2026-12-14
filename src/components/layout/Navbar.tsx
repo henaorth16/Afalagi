@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   PlusCircle,
+  Users,
   X,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -90,6 +91,12 @@ export default function Navbar() {
           ) : session?.user ? (
             <>
               <Button asChild size="sm" variant="ghost">
+                <Link href="/families">
+                  <Users className="h-4 w-4" />
+                  Families
+                </Link>
+              </Button>
+              <Button asChild size="sm" variant="ghost">
                 <Link href="/dashboard">
                   <LayoutDashboard className="h-4 w-4" />
                   Dashboard
@@ -161,6 +168,12 @@ export default function Navbar() {
           <div className="pt-2 border-t border-border flex flex-col gap-2">
             {session?.user ? (
               <>
+                <Button asChild size="sm" variant="outline" className="w-full justify-start">
+                  <Link href="/families" onClick={() => setMobileOpen(false)}>
+                    <Users className="h-4 w-4" />
+                    Families
+                  </Link>
+                </Button>
                 <Button asChild size="sm" variant="outline" className="w-full justify-start">
                   <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
                     <LayoutDashboard className="h-4 w-4" />
