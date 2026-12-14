@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 import { getCurrentSession } from "@/lib/session";
 import { saveUploadedImage } from "@/lib/storage";
 
@@ -8,6 +13,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: "Authentication required." },
       { status: 401 }
+    );
+  }
+
+  const limit = checkRateLimit(
+    `upload:${session.user.id}:${getClientIp(req)}`,
+    20,
+    15 * 60 * 1000
+  );
+  if (!limit.allowed) {
+    return rateLimitExceededResponse(
+      limit.retryAfterSeconds,
+      "Upload limit reached. Please wait before uploading more photos."
     );
   }
 

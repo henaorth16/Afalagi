@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
+import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 import { getCurrentSession } from "@/lib/session";
 import {
   mapMissingPersonWriteData,
@@ -121,7 +127,9 @@ export async function GET(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error listing missing person records:", error);
+    logger.error("Error listing missing person records", error, {
+      route: "GET /api/missing-persons",
+    });
     return NextResponse.json(
       { error: "Failed to fetch missing person records" },
       { status: 500 }
@@ -135,6 +143,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: "Authentication required" },
       { status: 401 }
+    );
+  }
+
+  const limit = checkRateLimit(
+    `create-case:${session.user.id}:${getClientIp(req)}`,
+    10,
+    15 * 60 * 1000
+  );
+  if (!limit.allowed) {
+    return rateLimitExceededResponse(
+      limit.retryAfterSeconds,
+      "Too many case submissions. Please try again later."
     );
   }
 
@@ -210,7 +230,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(createdRecord, { status: 201 });
   } catch (error) {
-    console.error("Error creating record:", error);
+    logger.error("Error creating missing person record", error, {
+      route: "POST /api/missing-persons",
+      userId: session.user.id,
+    });
     return NextResponse.json(
       { error: "Failed to create missing person record" },
       { status: 500 }

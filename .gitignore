@@ -20,6 +20,7 @@
 # production
 /build
 /uploads
+/backups
 
 # misc
 .DS_Store

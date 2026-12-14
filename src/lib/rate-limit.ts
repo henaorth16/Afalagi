@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 interface RateLimitBucket {
   count: number;
@@ -6,6 +6,15 @@ interface RateLimitBucket {
 }
 
 const buckets = new Map<string, RateLimitBucket>();
+
+function pruneExpiredBuckets(now: number) {
+  if (buckets.size < 500) return;
+  for (const [key, bucket] of buckets.entries()) {
+    if (bucket.resetAt <= now) {
+      buckets.delete(key);
+    }
+  }
+}
 
 /**
  * Simple in-memory fixed-window rate limiter for MVP endpoints.
@@ -16,6 +25,8 @@ export function checkRateLimit(
   windowMs: number
 ): { allowed: boolean; retryAfterSeconds: number } {
   const now = Date.now();
+  pruneExpiredBuckets(now);
+
   const existing = buckets.get(key);
 
   if (!existing || existing.resetAt <= now) {
@@ -35,6 +46,13 @@ export function checkRateLimit(
 }
 
 /**
+ * Clears in-memory rate-limit buckets (intended for automated tests).
+ */
+export function resetRateLimits() {
+  buckets.clear();
+}
+
+/**
  * Extracts a best-effort client IP from forwarding headers.
  */
 export function getClientIp(req: NextRequest): string {
@@ -43,4 +61,20 @@ export function getClientIp(req: NextRequest): string {
     return forwarded.split(",")[0]?.trim() || "unknown";
   }
   return req.headers.get("x-real-ip") || "unknown";
+}
+
+/**
+ * Builds a consistent HTTP 429 JSON response with Retry-After header.
+ */
+export function rateLimitExceededResponse(
+  retryAfterSeconds: number,
+  message = "Too many requests. Please try again later."
+) {
+  return NextResponse.json(
+    { error: message },
+    {
+      status: 429,
+      headers: { "Retry-After": String(retryAfterSeconds) },
+    }
+  );
 }

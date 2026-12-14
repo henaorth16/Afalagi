@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 import { canManageCase, getCurrentSession } from "@/lib/session";
 import { sightingCreateSchema } from "@/lib/validation-schemas";
 
@@ -71,14 +76,9 @@ export async function POST(req: NextRequest, context: RouteContext) {
   );
 
   if (!rateLimit.allowed) {
-    return NextResponse.json(
-      {
-        error: "Too many sighting submissions. Please try again later.",
-      },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
-      }
+    return rateLimitExceededResponse(
+      rateLimit.retryAfterSeconds,
+      "Too many sighting submissions. Please try again later."
     );
   }
 
@@ -145,7 +145,10 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
-    console.error("Error submitting sighting:", error);
+    logger.error("Error submitting sighting", error, {
+      route: "POST /api/missing-persons/[id]/sightings",
+      caseId: id,
+    });
     return NextResponse.json(
       { error: "Failed to submit sighting." },
       { status: 500 }
