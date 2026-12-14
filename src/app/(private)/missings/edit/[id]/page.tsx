@@ -17,6 +17,15 @@ export default async function EditMissingPersonPage({
   const { id } = await params;
   const person = await prisma.missingPerson.findFirst({
     where: { id, deletedAt: null },
+    include: {
+      photos: {
+        orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+      },
+      familyContacts: {
+        orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+        take: 1,
+      },
+    },
   });
 
   if (!person) {
@@ -35,18 +44,48 @@ export default async function EditMissingPersonPage({
     );
   }
 
+  const primaryContact = person.familyContacts[0];
+
   const initialData: MissingPersonFormValues = {
     id: person.id,
+    caseType: person.caseType,
     fullName: person.fullName,
+    aliases: person.aliases.join(", "),
     gender: person.gender,
     dob: person.dob ? person.dob.toISOString().split("T")[0] : "",
+    estimatedAge: person.estimatedAge?.toString() ?? "",
     lastSeenDate: person.lastSeenDate.toISOString().split("T")[0],
     lastSeenPlace: person.lastSeenPlace,
+    lastSeenCity: person.lastSeenCity ?? "",
+    lastSeenRegion: person.lastSeenRegion ?? "",
+    lastSeenCountry: person.lastSeenCountry ?? "",
     clothing: person.clothing ?? "",
     physicalMarks: person.physicalMarks ?? "",
     description: person.description ?? "",
     reward: person.reward?.toString() ?? "",
     photoUrl: person.photoUrl ?? "",
+    isVulnerable: person.isVulnerable,
+    photos: person.photos.map((photo) => ({
+      url: photo.url,
+      caption: photo.caption ?? "",
+      isPrimary: photo.isPrimary,
+    })),
+    familyContact: primaryContact
+      ? {
+          id: primaryContact.id,
+          fullName: primaryContact.fullName,
+          relationship: primaryContact.relationship,
+          phone: primaryContact.phone,
+          altPhone: primaryContact.altPhone ?? "",
+          consentToPublish: primaryContact.consentToPublish,
+        }
+      : {
+          fullName: "",
+          relationship: "RELATIVE",
+          phone: "",
+          altPhone: "",
+          consentToPublish: false,
+        },
   };
 
   return (
