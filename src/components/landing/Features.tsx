@@ -15,23 +15,25 @@ import {
   Link2,
   HeartHandshake,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { reddit } from "better-auth/social-providers";
 
-
-
-const isMobile = window && window.innerWidth < 510
-  
 const settings = {
   dots: true,
   infinite: true,
   speed: 500,
-  slidesToShow: isMobile ? 1 : 3,
+  slidesToShow: 3,
   slidesToScroll: 1,
-  // etc
+  responsive: [
+    {
+      breakpoint: 510,
+      settings: {
+        slidesToShow: 1,
+      },
+    },
+  ],
 };
 
 const features = [
