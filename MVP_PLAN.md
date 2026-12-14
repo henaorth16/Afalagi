@@ -66,19 +66,19 @@ This document outlines the phased MVP roadmap for **Afalagi**, structured to fix
 
 **Goal:** Deliver the complete end-to-end user journey for reporting, searching, viewing, and managing lost people and family records.
 
-- [ ] **Public Missing & Found Directory (`/missings`)**
-  - Replace the placeholder in `src/app/(private)/missings/page.tsx` and expose a public searchable directory (move `/missings` outside `(private)` or keep public read access while keeping `/missings/new` and `/missings/edit/[id]` private).
+- [x] **Public Missing & Found Directory (`/missings`)**
+  - Replace the placeholder in `src/app/(private)/missings/page.tsx` and expose a public searchable directory (`src/app/missings/page.tsx` + `src/components/missings/MissingDirectory.tsx`) while keeping `/missings/new` and `/missings/edit/[id]` private.
   - Support search by name/aliases, `caseType` (`MISSING` vs `FOUND_PERSON`), status (`ACTIVE`, `FOUND`, `REUNITED`), region/city, and vulnerable-person priority badge.
   - Use cursor or offset pagination leveraging the `MissingPerson` composite indexes.
-- [ ] **Public Case Detail Page (`/missings/[id]`)**
-  - Display person details, photo gallery (`PersonPhoto`), last-seen timeline/location, case number (`caseNumber`), status badge, consented family contact info (`FamilyContact` where `consentToPublish: true`), and a "Report a Sighting" CTA.
-  - Add shareable OpenGraph metadata per case so families can share links on social media / messaging apps.
-- [ ] **Upgrade Create/Edit Case Form (`MissingPersonForm.tsx`)**
-  - Support `caseType` (`MISSING` / `FOUND_PERSON`), `estimatedAge` (when `dob` is unknown), `aliases`, structured location (`lastSeenRegion`, `lastSeenCity`, `lastSeenPlace`), `isVulnerable`, and optional `FamilyContact` entry (name, relationship, phone, `consentToPublish`) created atomically in a Prisma transaction (`prisma.$transaction`).
-- [ ] **Photo Upload Pipeline**
-  - Integrate object storage (e.g., UploadThing, Cloudinary, or S3-compatible bucket) for `PersonPhoto` + `photoUrl` with file-type/size limits, replacing raw URL-only input.
-- [ ] **User Dashboard (`/dashboard`)**
-  - Show the signed-in user's reported cases, associated `Family` groups, recent sightings on their cases, and quick actions (Edit, Mark as Found/Reunited, Close/Archive).
+- [x] **Public Case Detail Page (`/missings/[id]`)**
+  - Display person details, photo gallery (`PersonPhoto`), last-seen timeline/location, case number (`caseNumber`), status badge, consented family contact info (`FamilyContact` where `consentToPublish: true`), and verified sightings (`src/app/missings/[id]/page.tsx`).
+  - Add shareable OpenGraph metadata per case (`generateMetadata`) and share/copy link button (`ShareCaseButton.tsx`).
+- [x] **Upgrade Create/Edit Case Form (`MissingPersonForm.tsx`)**
+  - Support `caseType` (`MISSING` / `FOUND_PERSON`), `estimatedAge` (when `dob` is unknown), `aliases`, structured location (`lastSeenRegion`, `lastSeenCity`, `lastSeenCountry`, `lastSeenPlace`), `isVulnerable`, and optional `FamilyContact` entry (name, relationship, phone, `consentToPublish`) created/updated atomically in a Prisma transaction (`prisma.$transaction`).
+- [x] **Photo Upload Pipeline**
+  - Added validated image upload storage (`src/lib/storage.ts`, `POST /api/uploads`, `GET /api/uploads/[filename]`) for `PersonPhoto` + `photoUrl` with magic-byte, MIME (`JPEG`/`PNG`/`WebP`), and 4 MB size limits, wired via Axios progress tracking in `MissingPersonForm.tsx`.
+- [x] **User Dashboard (`/dashboard`)**
+  - Show the signed-in user's reported cases, associated `Family` groups, recent sightings on their cases, and quick actions (View, Edit, Mark Found/Reunited/Closed via `PATCH /api/missing-persons/[id]`, Archive/Delete) in `src/app/(private)/dashboard/page.tsx` and `src/components/dashboard/DashboardClient.tsx`.
 
 **Exit Criteria:** Users can register/log in, submit a full missing/found case with a photo and family contact, search/filter public cases, view case details, and update or resolve their own cases.
 
@@ -88,15 +88,15 @@ This document outlines the phased MVP roadmap for **Afalagi**, structured to fix
 
 **Goal:** Enable two-way community assistance and protect data quality/privacy before scaling traffic.
 
-- [ ] **Sighting / Tip Submission (`POST /api/missing-persons/[id]/sightings`)**
-  - Allow logged-in or anonymous community members (with basic rate limiting) to submit a sighting (`location`, `city`, `region`, `seenAt`, `description`, optional contact/photo).
-  - Notify the case reporter (email or in-app dashboard alert) while keeping tipster contact info private to the case owner/moderators.
-- [ ] **Family Grouping Workflows (`/families`)**
-  - Allow users/NGOs to create a `Family` profile (`familyName`, `originRegion`, `primaryPhone`, `contacts`) and link multiple `MissingPerson` records (`familyId`) for displaced-family searches.
-- [ ] **Case Status Lifecycle & Audit Trail**
-  - Add status-change endpoint (`PATCH /api/missing-persons/[id]/status`) enforcing valid transitions (`ACTIVE -> FOUND -> REUNITED -> CLOSED`) and automatically inserting a `CaseUpdate` entry with `foundAt` / `closedAt` timestamps.
-- [ ] **Moderation & Verification Queue (`/admin` for `MODERATOR` / `ADMIN` / `AUTHORITY`)**
-  - Review `PENDING_REVIEW` or flagged cases, toggle `isVerified` (`verifiedById`), verify/dismiss `Sighting` leads (`PENDING -> VERIFIED | FALSE_LEAD`), and review abuse reports.
+- [x] **Sighting / Tip Submission (`POST /api/missing-persons/[id]/sightings`)**
+  - Allow logged-in or anonymous community members (with basic rate limiting via `src/lib/rate-limit.ts`) to submit a sighting (`location`, `city`, `region`, `seenAt`, `description`, optional contact/photo).
+  - Notify the case reporter via an in-app `/dashboard` alert while keeping tipster contact info private to the case owner/moderators (`ReportSightingForm.tsx` + `GET /api/missing-persons/[id]/sightings`).
+- [x] **Family Grouping Workflows (`/families`)**
+  - Allow users/NGOs to create a `Family` profile (`familyName`, `originRegion`, `primaryPhone`, `contacts`) and link/unlink multiple `MissingPerson` records (`familyId`) via `/api/families`, `/api/families/[id]`, and `src/app/(private)/families/page.tsx`.
+- [x] **Case Status Lifecycle & Audit Trail**
+  - Add status-change endpoint (`PATCH /api/missing-persons/[id]/status`) enforcing valid transitions (`src/lib/case-lifecycle.ts`) and automatically inserting a `CaseUpdate` entry with `foundAt` / `closedAt` timestamps.
+- [x] **Moderation & Verification Queue (`/admin` for `MODERATOR` / `ADMIN` / `AUTHORITY`)**
+  - Review `PENDING_REVIEW` or flagged cases, toggle `isVerified` (`verifiedById`), and verify/dismiss `Sighting` leads (`PENDING -> VERIFIED | FALSE_LEAD`) via `/api/admin/queue`, `/api/admin/cases/[id]`, `/api/admin/sightings/[id]`, and `src/app/(private)/admin/page.tsx`.
 
 **Exit Criteria:** Community tips flow safely to families/reporters, multi-member families are tracked cleanly, and moderators can verify cases and sightings.
 
