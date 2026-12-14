@@ -372,6 +372,16 @@ export default async function MissingPersonDetailPage({ params }: PageProps) {
                   <p className="text-muted-foreground">
                     {sighting.description}
                   </p>
+                  {sighting.photoUrl && (
+                    <a
+                      href={sighting.photoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-block text-xs font-medium text-primary hover:underline pt-1"
+                    >
+                      View attached evidence
+                    </a>
+                  )}
                 </div>
               ))
             ) : (

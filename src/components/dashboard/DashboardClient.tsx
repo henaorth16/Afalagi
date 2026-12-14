@@ -53,6 +53,7 @@ interface SightingSummary {
   description: string;
   reporterName: string | null;
   reporterPhone: string | null;
+  photoUrl: string | null;
 }
 
 interface DashboardClientProps {
@@ -441,6 +442,16 @@ export default function DashboardClient({
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
+                  )}
+                  {sighting.photoUrl && (
+                    <a
+                      href={sighting.photoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-block text-xs font-medium text-primary hover:underline pt-1"
+                    >
+                      View attached evidence
+                    </a>
                   )}
                 </div>
               ))

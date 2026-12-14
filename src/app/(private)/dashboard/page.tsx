@@ -44,6 +44,7 @@ export default async function DashboardPage() {
         description: true,
         reporterName: true,
         reporterPhone: true,
+        photoUrl: true,
         missingPerson: {
           select: { fullName: true },
         },
@@ -86,6 +87,7 @@ export default async function DashboardPage() {
           description: s.description,
           reporterName: s.reporterName,
           reporterPhone: s.reporterPhone,
+          photoUrl: s.photoUrl,
         }))}
       />
     </div>

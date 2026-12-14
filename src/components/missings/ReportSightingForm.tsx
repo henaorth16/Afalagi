@@ -1,10 +1,11 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Eye } from "lucide-react";
+import { Eye, Paperclip, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { submitSighting } from "@/lib/api/missing-persons";
+import { submitSighting, uploadEvidence } from "@/lib/api/missing-persons";
 import { ApiError } from "@/lib/axios";
 import { missingPersonKeys } from "@/lib/query-keys";
 import {
@@ -33,6 +34,8 @@ export default function ReportSightingForm({
   personName: string;
 }) {
   const queryClient = useQueryClient();
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [uploadedName, setUploadedName] = useState<string | null>(null);
 
   const form = useForm<SightingCreateInput>({
     resolver: zodResolver(sightingCreateSchema),
@@ -48,10 +51,32 @@ export default function ReportSightingForm({
     },
   });
 
+  const evidenceUrl = useWatch({ control: form.control, name: "photoUrl" });
+
+  const uploadMutation = useMutation({
+    mutationFn: (file: File) =>
+      uploadEvidence(file, (percent) => setUploadProgress(percent)),
+    onSuccess: (uploaded) => {
+      form.setValue("photoUrl", uploaded.url, { shouldDirty: true });
+      setUploadedName(uploaded.filename);
+      setUploadProgress(null);
+      toast.success("Evidence file uploaded.");
+    },
+    onError: (error) => {
+      setUploadProgress(null);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to upload evidence file."
+      );
+    },
+  });
+
   const mutation = useMutation({
     mutationFn: (values: SightingCreateInput) => submitSighting(caseId, values),
     onSuccess: async () => {
       form.reset();
+      setUploadedName(null);
       await queryClient.invalidateQueries({
         queryKey: missingPersonKeys.all,
       });
@@ -74,6 +99,13 @@ export default function ReportSightingForm({
       );
     },
   });
+
+  function handleEvidenceSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    uploadMutation.mutate(file);
+  }
 
   return (
     <Card id="report-sighting">
@@ -173,6 +205,66 @@ export default function ReportSightingForm({
               )}
             />
 
+            {/* Optional Evidence Upload */}
+            <div className="rounded-lg border border-dashed border-border p-3 bg-secondary space-y-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Paperclip className="h-4 w-4 text-primary shrink-0" />
+                  <span>
+                    Optional photo or evidence file (Image, PDF, Audio, Video —
+                    max 10 MB)
+                  </span>
+                </div>
+                <label className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium cursor-pointer hover:bg-secondary">
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>
+                    {uploadMutation.isPending ? "Uploading..." : "Attach File"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,audio/*,video/*"
+                    onChange={handleEvidenceSelect}
+                    disabled={uploadMutation.isPending}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
+
+              {uploadProgress !== null && (
+                <div className="w-full h-1.5 rounded-full bg-border overflow-hidden">
+                  <div
+                    className="h-full bg-primary transition-all"
+                    style={{ width: `${uploadProgress}%` }}
+                  />
+                </div>
+              )}
+
+              {evidenceUrl && (
+                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-white px-3 py-1.5 text-xs">
+                  <a
+                    href={evidenceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary font-medium truncate hover:underline"
+                  >
+                    {uploadedName || evidenceUrl}
+                  </a>
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label="Remove attached evidence"
+                    onClick={() => {
+                      form.setValue("photoUrl", "", { shouldDirty: true });
+                      setUploadedName(null);
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  </Button>
+                </div>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
@@ -205,7 +297,7 @@ export default function ReportSightingForm({
 
             <Button
               type="submit"
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || uploadMutation.isPending}
               className="w-full sm:w-auto"
             >
               {mutation.isPending ? "Submitting Tip..." : "Submit Sighting"}

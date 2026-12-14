@@ -145,6 +145,16 @@ export default function AdminQueueClient() {
                     <p className="text-muted-foreground">
                       {sighting.description}
                     </p>
+                    {sighting.photoUrl && (
+                      <a
+                        href={sighting.photoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-block text-xs font-medium text-primary hover:underline pt-1"
+                      >
+                        View attached evidence
+                      </a>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
