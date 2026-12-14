@@ -106,14 +106,15 @@ This document outlines the phased MVP roadmap for **Afalagi**, structured to fix
 
 **Goal:** Ensure long-term stability, observability, and performance under real traffic.
 
-- [ ] **Automated Tests & CI**
-  - Set up GitHub Actions CI running `prisma validate`, `tsc --noEmit`, `npm run build`, and Playwright/Vitest tests for auth, ownership checks, and case CRUD.
-- [ ] **Abuse Protection & Observability**
-  - Add rate limiting (e.g., Upstash Redis or middleware limiter) on auth, case creation, and anonymous sighting endpoints.
-  - Add structured error logging / monitoring (e.g., Sentry) and automated database backups on the managed PostgreSQL provider.
-- [ ] **Printable Missing Poster & Localization Prep**
-  - Add a print-friendly poster view (`/missings/[id]/poster`) with QR code linking back to the live case.
-  - Prepare i18n scaffolding (English + Amharic / local languages) for forms and landing pages.
+- [x] **Automated Tests & CI**
+  - Set up GitHub Actions CI (`.github/workflows/ci.yml`) running `prisma validate`, `prisma generate`, `npm run typecheck`, `npm test`, and `npm run build`.
+  - Added Vitest unit & route-handler tests (`tests/validation-schemas.test.ts`, `tests/case-lifecycle.test.ts`, `tests/rate-limit.test.ts`, `tests/api-auth-ownership.test.ts`) for schemas, lifecycle transitions, rate limiting, auth, ownership checks, and case CRUD.
+- [x] **Abuse Protection & Observability**
+  - Added rate limiting (`src/lib/rate-limit.ts`) across auth (`POST /api/auth/[...all]`), case creation (`POST /api/missing-persons`), photo uploads (`POST /api/uploads`), and anonymous sighting submissions (`POST /api/missing-persons/[id]/sightings`).
+  - Added structured JSON error logging (`src/lib/logger.ts`), route/global error boundaries (`src/app/error.tsx`, `src/app/global-error.tsx`), `SENTRY_DSN` env placeholder, and PostgreSQL backup script (`scripts/backup-db.sh`).
+- [x] **Printable Missing Poster & Localization Prep**
+  - Added a print-friendly poster view (`/missings/[id]/poster`, `src/app/missings/[id]/poster/page.tsx`) with locally generated QR code linking back to the live case.
+  - Added English + Amharic (`en` / `am`) i18n scaffolding (`src/lib/i18n/dictionaries.ts`, `LanguageProvider.tsx`, `LanguageSwitcher.tsx`) wired into `Navbar.tsx` and `Hero.tsx`.
 
 ---
 
