@@ -52,136 +52,134 @@ export default function RegisterPage() {
         },
         {
           onRequest: () => {
-            toast.loading("Registering your account...");
+            toast.loading("Creating account");
           },
           onSuccess: () => {
-            toast.success(
-              "Registration successful! Please check your email to verify your account."
-            );
+            toast.success("Account created");
             router.push("/dashboard");
           },
           onError: (ctx) => {
-            toast.error(`Error: ${ctx.error.message}`);
+            toast.error(ctx.error.message || "Unable to create account");
           },
         }
       );
     } catch (error) {
       console.error("Form submission error", error);
-      toast.error("Failed to submit the form. Please try again.");
+      toast.error("Failed to create account. Please try again.");
     } finally {
       toast.dismiss();
     }
   }
 
-
   return (
-    <Card className="mx-auto md:min-w-md min-w-sm ">
-      <CardHeader>
-        <CardTitle className="text-2xl">Register</CardTitle>
+    <Card className="w-full">
+      <CardHeader className="space-y-1.5">
+        <CardTitle className="text-2xl font-medium tracking-[-0.01em]">
+          Create an account
+        </CardTitle>
         <CardDescription>
-          Create a new account by filling out the form below.
+          Register to publish missing-person reports and coordinate family groups
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="grid gap-4">
-              {/* Name Field */}
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem className="grid gap-2">
-                    <FormLabel htmlFor="name">Full Name</FormLabel>
-                    <FormControl>
-                      <Input id="name" placeholder="Abebe Kebede" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="name">Full name</FormLabel>
+                  <FormControl>
+                    <Input id="name" placeholder="Full name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              {/* Email Field */}
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem className="grid gap-2">
-                    <FormLabel htmlFor="email">Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        id="email"
-                        placeholder="abebe@gmail.com"
-                        type="email"
-                        autoComplete="email"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="email">Email</FormLabel>
+                  <FormControl>
+                    <Input
+                      id="email"
+                      placeholder="name@example.com"
+                      type="email"
+                      autoComplete="email"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              {/* Password Field */}
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem className="grid gap-2">
-                    <FormLabel htmlFor="password">Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        id="password"
-                        placeholder="******"
-                        autoComplete="new-password"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="password">Password</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="password"
+                      id="password"
+                      placeholder="Create a password"
+                      autoComplete="new-password"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              {/* Confirm Password Field */}
-              <FormField
-                control={form.control}
-                name="confirmPassword"
-                render={({ field }) => (
-                  <FormItem className="grid gap-2">
-                    <FormLabel htmlFor="confirmPassword">
-                      Confirm Password
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        id="confirmPassword"
-                        placeholder="******"
-                        autoComplete="new-password"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <FormField
+              control={form.control}
+              name="confirmPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="confirmPassword">
+                    Confirm password
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="password"
+                      id="confirmPassword"
+                      placeholder="Re-enter password"
+                      autoComplete="new-password"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <Button type="submit" className="w-full cursor-pointer">
-                Register
-              </Button>
-              <div className="flex items-center justify-center my-0 gap-2">
-                <div className="h-px flex-1  bg-gray-300" />
-                <span className="text-sm text-gray-500">or</span>
-                <div className="h-px flex-1 bg-gray-300" />
-              </div>
-              <SocialSignin />
+            <Button type="submit" className="w-full">
+              Create account
+            </Button>
+
+            <div className="flex items-center gap-3 py-1">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-xs text-muted-foreground">or</span>
+              <div className="h-px flex-1 bg-border" />
             </div>
+
+            <SocialSignin />
           </form>
         </Form>
-        <div className="mt-4 text-center text-sm">
+        <div className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/login" className="underline">
-            Login
+          <Link
+            href="/login"
+            className="text-foreground font-medium hover:text-primary transition-colors duration-150"
+          >
+            Log in
           </Link>
         </div>
       </CardContent>

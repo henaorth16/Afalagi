@@ -49,100 +49,98 @@ export default function LoginPage() {
         },
         {
           onRequest: () => {
-            toast.loading(" Logging in... ");
+            toast.loading("Signing in");
           },
           onSuccess: () => {
-            toast.success(
-              "Logged in successfully! Redirecting... "
-            );
+            toast.success("Signed in");
             router.push("/dashboard");
           },
           onError: (ctx) => {
-            toast.error(`Error: ${ctx.error.message}`);
+            toast.error(ctx.error.message || "Unable to sign in");
           },
         }
       );
     } catch (error) {
       console.error("Form submission error", error);
-      toast.error("Failed to submit the form. Please try again.");
+      toast.error("Failed to sign in. Please try again.");
     } finally {
       toast.dismiss();
     }
   }
 
   return (
-    <Card className="mx-auto md:min-w-md min-w-sm ">
-      <CardHeader>
-        <CardTitle className="text-2xl">Login</CardTitle>
+    <Card className="w-full">
+      <CardHeader className="space-y-1.5">
+        <CardTitle className="text-2xl font-medium tracking-[-0.01em]">
+          Log in to Afalagi
+        </CardTitle>
         <CardDescription>
-          Welcome back! Please enter your details to log in to your account.
+          Enter your email and password to manage your reports and family groups
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="grid gap-4">
-              {/* Email Field */}
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem className="grid gap-2">
-                    <FormLabel htmlFor="email">Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        id="email"
-                        placeholder="abebe@gmail.com"
-                        type="email"
-                        autoComplete="email"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="email">Email</FormLabel>
+                  <FormControl>
+                    <Input
+                      id="email"
+                      placeholder="name@example.com"
+                      type="email"
+                      autoComplete="email"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              {/* Password Field */}
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem className="grid gap-2">
-                    <FormLabel htmlFor="password">Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        id="password"
-                        placeholder="******"
-                        autoComplete="new-password"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="password">Password</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="password"
+                      id="password"
+                      placeholder="Enter your password"
+                      autoComplete="current-password"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <Button type="submit" className="w-full">
-                Login
-              </Button>
-              <div className="flex items-center gap-2">
-                <div className="h-px flex-1 bg-gray-300" />
-                <span className="text-sm text-gray-500">or</span>
-                <div className="h-px flex-1 bg-gray-300" />
-              </div>
-              <div className="flex flex-col gap-4">
-                {/* Social Signin Component */}
-                <SocialSignin />
-              </div>
+            <Button type="submit" className="w-full">
+              Log in
+            </Button>
+
+            <div className="flex items-center gap-3 py-1">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-xs text-muted-foreground">or</span>
+              <div className="h-px flex-1 bg-border" />
             </div>
+
+            <SocialSignin />
           </form>
         </Form>
-        <div className="mt-4 text-center text-sm">
-          You don't have account yet?{" "}
-          <Link href="/register" className="underline">
-            Register
+        <div className="mt-6 text-center text-sm text-muted-foreground">
+          Don&apos;t have an account?{" "}
+          <Link
+            href="/register"
+            className="text-foreground font-medium hover:text-primary transition-colors duration-150"
+          >
+            Create one
           </Link>
         </div>
       </CardContent>
