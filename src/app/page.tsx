@@ -11,6 +11,7 @@ import {
 } from "@/components/missings/CaseStatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { getHeroImages } from "@/lib/hero-images";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -66,23 +67,14 @@ async function getLandingData() {
 }
 
 export default async function HomePage() {
-  const { stats, recentCases } = await getLandingData();
-  const leadCase = recentCases[0];
-  const featuredCase = leadCase
-    ? {
-        id: leadCase.id,
-        fullName: leadCase.fullName,
-        caseNumber: leadCase.caseNumber,
-        lastSeenPlace: leadCase.lastSeenPlace,
-        lastSeenCity: leadCase.lastSeenCity,
-        lastSeenDate: leadCase.lastSeenDate.toISOString(),
-        coverPhoto: leadCase.photos[0]?.url || leadCase.photoUrl || null,
-      }
-    : null;
+  const [{ stats, recentCases }, heroImages] = await Promise.all([
+    getLandingData(),
+    getHeroImages(),
+  ]);
 
   return (
     <div>
-      <Hero stats={stats} featuredCase={featuredCase} />
+      <Hero stats={stats} heroImages={heroImages} />
       <HowItWorks />
 
       {recentCases.length > 0 && (
