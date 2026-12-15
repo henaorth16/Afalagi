@@ -27,7 +27,7 @@ This document outlines the phased MVP roadmap for **Afalagi**, structured to fix
 **Goal:** Make the repository cleanly deployable to production (e.g., Vercel + Neon/Supabase/Railway PostgreSQL) with a working database and zero runtime routing bugs.
 
 - [x] **Provision Managed PostgreSQL & Env Vars**
-  - Configure `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_BASE_URL`, and OAuth credentials (`GOOGLE_*`, `GITHUB_*`) in local `.env` and deployment environment (local PostgreSQL `afalagi` configured in `.env`; add production values in hosting provider when deploying).
+  - Configure `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_BASE_URL`, and OAuth credentials (`GOOGLE_*`) in local `.env` and deployment environment (local PostgreSQL `afalagi` configured in `.env`; add production values in hosting provider when deploying).
   - Ensure `prisma/migrations` is synchronized with `prisma/schema.prisma` (`20251016145742_init` and `20261214221258_afalagi_foundation` applied locally; run `prisma migrate deploy` in CI/CD).
 - [x] **Health Check & Build Scripts**
   - Add `GET /api/health` (`src/app/api/health/route.ts`) verifying app + `SELECT 1` database connectivity for deployment readiness probes.

@@ -30,7 +30,25 @@ import SocialSignin from "./SocialSignin";
 
 const formSchema = loginFormSchema;
 
-export default function LoginPage() {
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  access_denied: "Google sign-in was cancelled.",
+  account_not_linked:
+    "An account with this email already exists and could not be linked automatically.",
+  unable_to_link_account: "Unable to link your Google account. Please try again.",
+  email_not_found: "Google did not provide an email address for this account.",
+  unable_to_create_user: "Unable to create your account. Please try again.",
+  state_mismatch: "Your sign-in session expired. Please try again.",
+};
+
+function getOAuthErrorMessage(code?: string): string | null {
+  if (!code) return null;
+  return (
+    OAUTH_ERROR_MESSAGES[code] ??
+    "Google sign-in could not be completed. Please try again."
+  );
+}
+
+export default function LoginPage({ oauthError }: { oauthError?: string }) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -39,6 +57,7 @@ export default function LoginPage() {
     },
   });
   const router = useRouter();
+  const oauthErrorMessage = getOAuthErrorMessage(oauthError);
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       // Assuming an async registration function
@@ -79,6 +98,14 @@ export default function LoginPage() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {oauthErrorMessage && (
+          <div
+            role="alert"
+            className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
+            {oauthErrorMessage}
+          </div>
+        )}
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField

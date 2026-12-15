@@ -1,74 +1,58 @@
-import React from 'react'
-import { Button } from '../ui/button'
-import { toast } from 'sonner';
-import { signIn } from '@/lib/auth-client';
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { signIn } from "@/lib/auth-client";
 
 export default function SocialSignin() {
+  const [isLoading, setIsLoading] = useState(false);
 
-    async function handleGithubSignIn() {
-        const { error, data } = await signIn.social(
-          {
-            provider: "github",
-            // optionally add callback URLs if you want custom flow:
-            callbackURL: "/dashboard",
-            // errorCallbackURL: "/sign-in/error",
-            // newUserCallbackURL: "/welcome",
-            // disableRedirect: false,   // keep true only if you plan to handle redirect yourself
-          },
-          {
-            onRequest: () => {
-              toast.loading("Redirecting to GitHub");
-            },
-            onError: (ctx:any) => {
-              toast.error(ctx.error?.message ?? "Unable to sign in with GitHub");
-            },
-            onSuccess: (ctx:any) => {
-              toast.success("Signed in");
-            },
-          }
-        );
-        if (error) {
-          console.error("GitHub sign-in error:", error);
-          return;
-        }
-        console.log("GitHub social sign-in result:", data);
-      }
-    async function handleGoogleSignIn() {
-        const { error, data } = await signIn.social(
-          {
-            provider: "google",
-            // optionally add callback URLs if you want custom flow:
-            callbackURL: "/dashboard",
-            // errorCallbackURL: "/sign-in/error",
-            // newUserCallbackURL: "/welcome",
-            // disableRedirect: false,   // keep true only if you plan to handle redirect yourself
-          },
-          {
-            onRequest: () => {
-              toast.loading("Redirecting to Google");
-            },
-            onError: (ctx:any) => {
-              toast.error(ctx.error?.message ?? "Unable to sign in with Google");
-            },
-            onSuccess: (ctx:any) => {
-              toast.success("Signed in");
-            },
-          }
-        );
-        if (error) {
-          console.error("Google sign-in error:", error);
-          return;
-        }
-        console.log("Google social sign-in result:", data);
-      }
+  async function handleGoogleSignIn() {
+    if (isLoading) return;
+    setIsLoading(true);
+    const toastId = toast.loading("Redirecting to Google...");
 
+    try {
+      const { error } = await signIn.social(
+        {
+          provider: "google",
+          callbackURL: "/dashboard",
+          errorCallbackURL: "/login",
+        },
+        {
+          onError: (ctx) => {
+            toast.error(ctx.error?.message ?? "Unable to sign in with Google", {
+              id: toastId,
+            });
+            setIsLoading(false);
+          },
+          onSuccess: () => {
+            toast.loading("Redirecting to Google...", { id: toastId });
+          },
+        }
+      );
+
+      if (error) {
+        toast.error(error.message ?? "Unable to sign in with Google", {
+          id: toastId,
+        });
+        setIsLoading(false);
+      }
+    } catch (err) {
+      console.error("Google sign-in error:", err);
+      toast.error("Unable to sign in with Google", { id: toastId });
+      setIsLoading(false);
+    }
+  }
 
   return (
-    <div className="w-full flex gap-3">
+    <div className="w-full">
       <Button
         type="button"
         variant="outline"
-        className="flex-1"
+        className="w-full"
+        disabled={isLoading}
         onClick={handleGoogleSignIn}
       >
         <svg
@@ -97,27 +81,8 @@ export default function SocialSignin() {
           />
           <path fill="none" d="M2 2h44v44H2z" />
         </svg>
-        Google
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        className="flex-1"
-        onClick={handleGithubSignIn}
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          fill="currentColor"
-          viewBox="0 0 16 16"
-          className="size-4"
-          aria-hidden="true"
-        >
-          <path d="M7.975 0C3.58 0 0 3.657 0 8.17c0 3.612 2.292 6.682 5.47 7.766.4.075.547-.175.547-.388 0-.19-.007-.693-.01-1.36-2.226.483-2.695-1.073-2.695-1.073-.364-.938-.89-1.188-.89-1.188-.727-.5.055-.49.055-.49.803.057 1.225.84 1.225.84.714 1 1.873 1.872 2.322 1.41.072-.49.28-1.373.508-1.688-1.777-.2-3.644-.888-3.644-3.953 0-.873.31-1.588.824-2.148-.083-.202-.357-1.016.078-2.117 0 0 .672-.218 2.2.82a7.48 7.48 0 012.003-.275c.68.003 1.36.093 2.003.275 1.527-1.038 2.198-.82 2.198-.82.437 1.101.163 1.915.08 2.117.513.56.823 1.275.823 2.148 0 3.073-1.87 3.75-3.653 3.947.288.25.543.738.543 1.488 0 1.074-.01 1.942-.01 2.205 0 .215.144.466.55.387C13.71 14.85 16 11.78 16 8.17 16 3.657 12.42 0 7.975 0z" />
-        </svg>
-        GitHub
+        {isLoading ? "Redirecting to Google..." : "Continue with Google"}
       </Button>
     </div>
-  )
+  );
 }
